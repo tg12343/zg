@@ -1,5 +1,11 @@
 {
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm install",
-  "buildCommand": "cd ../.. && npm run build -w @zingpay/shared && npm run build -w @zingpay/users"
+  "buildCommand": "cd ../.. && npm run build -w @zingpay/shared && npm run build -w @zingpay/users",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "http://200.141.12.38:3020/api/:path*"
+    }
+  ]
 }
