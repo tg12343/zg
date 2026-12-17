@@ -1,0 +1,246 @@
+"use client";
+
+import { apiGet, apiPost } from "@/lib/api/client";
+import {
+  clearClientSessionToken,
+  stashClientSessionToken,
+} from "@/lib/auth/client-token";
+import {
+  clearDurableSession,
+  readDurableSession,
+  readStoredSessionToken,
+  saveDurableSession,
+} from "@/lib/auth/durable-session";
+import { roleAllowedOnHost } from "@/lib/auth/portal-roles";
+import { useAppStore } from "@/lib/store";
+import type { Role, User } from "@/lib/types";
+import { useEffect } from "react";
+
+type MeResponse = {
+  id: string;
+  phone: string;
+  name: string;
+  role: Role;
+  inviteCode: string;
+  balanceUsdt: number;
+  balanceInr: number;
+  username?: string;
+  email?: string;
+  bank?: User["bank"];
+  withdrawalLimitUsdt?: number | null;
+  needsSetup?: boolean;
+  avatarUrl?: string;
+};
+
+const AGENT_AVATAR = "/brand/agent-mark.svg";
+
+function waitForPersist(timeoutMs = 800): Promise<void> {
+  const api = useAppStore.persist;
+  if (!api?.onFinishHydration) return Promise.resolve();
+  if (api.hasHydrated()) return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      unsub?.();
+      resolve();
+    };
+    const unsub = api.onFinishHydration(done);
+    const timer = window.setTimeout(done, timeoutMs);
+    if (api.hasHydrated()) done();
+  });
+}
+
+function toUser(me: MeResponse): User {
+  return {
+    id: me.id,
+    phone: me.phone || "",
+    password: "",
+    name: me.name,
+    email: me.email,
+    username: me.username,
+    role: me.role,
+    inviteCode: me.inviteCode,
+    balanceUsdt: me.balanceUsdt,
+    balanceInr: me.balanceInr,
+    status: "active",
+    createdAt: new Date().toISOString(),
+    bank: me.bank,
+    withdrawalLimitUsdt: me.withdrawalLimitUsdt ?? undefined,
+    avatarUrl:
+      me.avatarUrl || (me.role === "agent" ? AGENT_AVATAR : undefined),
+  };
+}
+
+function clearWrongPortalSession() {
+  clearDurableSession();
+  clearClientSessionToken();
+  useAppStore.getState().hydrateSession(null);
+  void apiPost("/api/auth/logout").catch(() => {});
+}
+
+/**
+ * Restores auth before gated UIs.
+ * Drops JWTs that belong on another portal (fixes agent Forbidden / user hop).
+ */
+export function AuthBootstrap() {
+  useEffect(() => {
+    let alive = true;
+    const setReady = () => {
+      useAppStore.getState().setAuthReady(true);
+    };
+
+    const safety = window.setTimeout(setReady, 1200);
+    const early = window.setTimeout(setReady, 50);
+
+    (async () => {
+      try {
+        await waitForPersist();
+        if (!alive) return;
+
+        const host = window.location.host;
+        const hydrateSession = useAppStore.getState().hydrateSession;
+        const upsertUser = useAppStore.getState().upsertUser;
+
+        const url = new URL(window.location.href);
+        const raw = url.searchParams.get("x_session");
+        if (raw) {
+          try {
+            const parsed = JSON.parse(decodeURIComponent(raw)) as {
+              userId: string;
+              phone: string;
+              role: Role;
+              token?: string;
+            };
+            if (parsed?.userId && parsed?.role) {
+              if (!roleAllowedOnHost(host, parsed.role)) {
+                clearWrongPortalSession();
+              } else {
+                const session = {
+                  userId: parsed.userId,
+                  phone: parsed.phone || "",
+                  role: parsed.role,
+                };
+                hydrateSession(session);
+                saveDurableSession(session, parsed.token);
+                if (parsed.token) {
+                  stashClientSessionToken(parsed.token);
+                  await apiPost("/api/auth/session/sync", {
+                    token: parsed.token,
+                  });
+                }
+                window.dispatchEvent(new Event("zingpay:session-ready"));
+              }
+            }
+          } catch {
+            /* bad payload */
+          } finally {
+            url.searchParams.delete("x_session");
+            window.history.replaceState(
+              {},
+              "",
+              url.pathname + url.search + url.hash,
+            );
+          }
+        }
+
+        let session = useAppStore.getState().session;
+        if (!session) {
+          const durable = readDurableSession();
+          if (durable) {
+            if (!roleAllowedOnHost(host, durable.role)) {
+              clearWrongPortalSession();
+              session = null;
+            } else {
+              hydrateSession(durable);
+              session = durable;
+            }
+          }
+        } else if (!roleAllowedOnHost(host, session.role)) {
+          clearWrongPortalSession();
+          session = null;
+        } else {
+          saveDurableSession(session, readStoredSessionToken());
+        }
+
+        const token = readStoredSessionToken();
+        if (token) {
+          // Decode role from JWT payload (no verify) to reject wrong-portal stash
+          try {
+            const mid = token.split(".")[1];
+            if (mid) {
+              const payload = JSON.parse(
+                atob(mid.replace(/-/g, "+").replace(/_/g, "/")),
+              ) as { role?: Role };
+              if (
+                payload.role &&
+                !roleAllowedOnHost(host, payload.role)
+              ) {
+                clearClientSessionToken();
+              } else {
+                stashClientSessionToken(token);
+                await apiPost("/api/auth/session/sync", { token });
+              }
+            }
+          } catch {
+            stashClientSessionToken(token);
+            try {
+              await apiPost("/api/auth/session/sync", { token });
+            } catch {
+              /* ignore */
+            }
+          }
+        }
+
+        try {
+          const me = await Promise.race([
+            apiGet<MeResponse>("/api/auth/me"),
+            new Promise<null>((resolve) => {
+              window.setTimeout(() => resolve(null), 1500);
+            }),
+          ]);
+          if (!alive) return;
+          if (me && me.ok) {
+            if (!roleAllowedOnHost(host, me.data.role)) {
+              clearWrongPortalSession();
+            } else {
+              const next = {
+                userId: me.data.id,
+                phone: me.data.phone || "",
+                role: me.data.role,
+              };
+              hydrateSession(next);
+              saveDurableSession(next, readStoredSessionToken());
+              upsertUser(toUser(me.data));
+            }
+          } else if (me && !me.ok) {
+            // Cookie/JWT invalid for this host — clear local ghost session
+            if (useAppStore.getState().session) {
+              clearWrongPortalSession();
+            }
+          }
+        } catch {
+          /* keep local session */
+        }
+      } finally {
+        window.clearTimeout(safety);
+        window.clearTimeout(early);
+        setReady();
+      }
+    })();
+
+    return () => {
+      alive = false;
+      window.clearTimeout(safety);
+      window.clearTimeout(early);
+    };
+  }, []);
+
+  return null;
+}
+
+export function clearAuthEverywhere() {
+  clearDurableSession();
+}

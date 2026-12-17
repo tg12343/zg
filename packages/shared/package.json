@@ -1,0 +1,35 @@
+{
+  "name": "@zingpay/shared",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./portals": "./src/portals.ts",
+    "./api": "./src/api/client.ts",
+    "./auth/client-token": "./src/auth/client-token.ts",
+    "./auth/portal-roles": "./src/auth/portal-roles.ts",
+    "./brand": "./src/brand.ts",
+    "./cn": "./src/cn.ts",
+    "./format": "./src/format.ts",
+    "./payment-modes": "./src/payment-modes.ts",
+    "./order-live": "./src/order-live.ts",
+    "./types": "./src/types.ts",
+    "./ui": "./src/ui/index.ts"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "typescript": "^5"
+  },
+  "scripts": {
+    "build": "tsc --noEmit"
+  }
+}

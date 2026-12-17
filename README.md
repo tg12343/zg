@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ZingPay
 
-## Getting Started
+USDT ↔ INR settlement rails.
 
-First, run the development server:
+Same shape as your other products (**escrow** / **telegram**): frontends on **Vercel**, API on **Hostinger VPS**, DB on **Supabase**. One GitHub repo → import each Next app in Vercel → run only `apps/backend` on the VPS.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+| Local | Architecture | Production |
+|-------|--------------|------------|
+| This file | `apps/` below | [`DEPLOYMENT.md`](DEPLOYMENT.md) |
+
+---
+
+## Apps
+
+| App | Path | Port | Hosting |
+|-----|------|------|---------|
+| Users (landing + auth + wallet) | `apps/users` | 3010 | Vercel |
+| Agents | `apps/agents` | 3012 | Vercel |
+| Admin | `apps/admin` | 3013 | Vercel |
+| Backend API | `apps/backend` | 3020 | Hostinger VPS |
+
+Shared UI / API client: `packages/shared`  
+SQL: `supabase/`  
+Android shell: `mobile/`
+
+```text
+doingpay/
+  apps/
+    users/
+    agents/
+    admin/
+    backend/
+  packages/shared/
+  supabase/
+  mobile/
+  docs/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local run
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+cp .env.example .env.local   # fill values once
+cp .env.local apps/users/ apps/agents/ apps/admin/ apps/backend/
 
-## Learn More
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+| App | URL |
+|-----|-----|
+| Users | http://localhost:3010 — `/` landing, `/auth`, `/home` |
+| Agents | http://localhost:3012 |
+| Admin | http://localhost:3013 |
+| API | http://localhost:3020 — `/api/health` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`NEXT_PUBLIC_API_URL` must be the backend (`http://localhost:3020` locally).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Seed staff + P2P tables
 
-## Deploy on Vercel
+Run in Supabase SQL Editor (in order):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. [`supabase/AGENT_PORTAL.sql`](supabase/AGENT_PORTAL.sql) — agents/admins  
+2. [`supabase/DEPOSITS.sql`](supabase/DEPOSITS.sql) — USDT deposit orders (admin approves)  
+3. [`supabase/PLATFORM_SETTINGS.sql`](supabase/PLATFORM_SETTINGS.sql) — USDT/INR rate + wallets  
+4. [`supabase/AGENT_ADS.sql`](supabase/AGENT_ADS.sql) — agent offers on member home  
+5. [`supabase/SELL_ORDERS.sql`](supabase/SELL_ORDERS.sql) — P2P sell orders + private chat  
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Portal | Username | Password | Owns |
+|--------|----------|----------|------|
+| Admin | `admin` | `Admin@123` | Agents, deposit approve, platform rate/wallets |
+| Agent | `agent01` | `Agent@123` | One ad, sell orders, private chat |
+
+**Flow:** members browse agent ads on home → open a sell order + chat with that agent only. Deposits are submitted by members and approved only in admin.
+
+---
+
+## Ship flow
+
+1. Push this repo to **GitHub**
+2. In **Vercel**, import the repo **three times** — Root Directory each time:
+   - `apps/users`
+   - `apps/agents`
+   - `apps/admin`
+3. On **Hostinger VPS**, clone the same repo and run **only** `apps/backend` (PM2 + Nginx) — see [`DEPLOYMENT.md`](DEPLOYMENT.md)
+
+No Docker. Secrets stay on the VPS / Vercel env — never commit `.env.local`.

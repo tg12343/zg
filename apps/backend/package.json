@@ -1,0 +1,35 @@
+{
+  "name": "@zingpay/backend",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3020",
+    "build": "next build",
+    "start": "next start --port 3020",
+    "lint": "eslint",
+    "db:seed": "node --env-file=../../.env.local scripts/seed.mjs",
+    "db:cleanup": "node --env-file=../../.env.local scripts/cleanup-db.mjs"
+  },
+  "dependencies": {
+    "@zingpay/shared": "*",
+    "@supabase/supabase-js": "^2.120.1",
+    "appwrite": "^30.1.0",
+    "bcryptjs": "^3.0.3",
+    "jose": "^6.3.1",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5"
+  }
+}

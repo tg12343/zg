@@ -1,52 +1,20 @@
 {
-  "name": "web",
-  "version": "0.1.0",
+  "name": "zingpay",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint",
-    "cap:sync": "npx cap sync android",
-    "cap:android": "npx cap open android",
-    "mobile:android": "npm run cap:sync && npm run cap:android",
-    "db:seed": "node --env-file=.env.local scripts/seed.mjs",
-    "dev:3010": "next dev --port 3010"
+    "dev": "concurrently -k -n users,agents,admin,api -c blue,magenta,cyan,green \"npm:dev -w @zingpay/users\" \"npm:dev -w @zingpay/agents\" \"npm:dev -w @zingpay/admin\" \"npm:dev -w @zingpay/backend\"",
+    "dev:users": "npm run dev -w @zingpay/users",
+    "dev:agents": "npm run dev -w @zingpay/agents",
+    "dev:admin": "npm run dev -w @zingpay/admin",
+    "dev:backend": "npm run dev -w @zingpay/backend",
+    "build": "npm run build -w @zingpay/shared && npm run build -w @zingpay/backend && npm run build -w @zingpay/users && npm run build -w @zingpay/agents && npm run build -w @zingpay/admin",
+    "lint": "npm run lint -w @zingpay/users -w @zingpay/agents -w @zingpay/admin -w @zingpay/backend --if-present"
   },
-  "dependencies": {
-    "@capacitor/android": "^8.7.1",
-    "@capacitor/app": "^8.1.2",
-    "@capacitor/core": "^8.7.1",
-    "@capacitor/keyboard": "^8.0.6",
-    "@capacitor/splash-screen": "^8.0.2",
-    "@capacitor/status-bar": "^8.0.4",
-    "@supabase/supabase-js": "^2.120.1",
-    "appwrite": "^30.1.0",
-    "bcryptjs": "^3.0.3",
-    "clsx": "^2.1.1",
-    "jose": "^6.3.1",
-    "lucide-react": "^1.92.0",
-    "motion": "^15.0.2",
-    "next": "16.5.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "server-only": "^0.0.1",
-    "serwist": "^9.6.0",
-    "zustand": "^5.1.0"
-  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "devDependencies": {
-    "@capacitor/cli": "^8.7.1",
-    "@serwist/next": "^9.6.0",
-    "@serwist/turbopack": "^9.6.0",
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "esbuild": "^0.28.2",
-    "eslint": "^10",
-    "eslint-config-next": "16.5.1",
-    "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "concurrently": "^9.2.5"
   }
 }

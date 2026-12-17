@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="ZingPay">
+  <defs>
+    <linearGradient id="zp-bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#14C9B3"/>
+      <stop offset="0.55" stop-color="#00B4A0"/>
+      <stop offset="1" stop-color="#009688"/>
+    </linearGradient>
+    <linearGradient id="zp-rail" x1="36" y1="88" x2="96" y2="40" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4FFFC"/>
+      <stop offset="1" stop-color="#B8F5EA"/>
+    </linearGradient>
+  </defs>
+  <!-- Squircle mark -->
+  <rect width="128" height="128" rx="30" fill="url(#zp-bg)"/>
+  <!-- Soft inner glow -->
+  <circle cx="98" cy="28" r="34" fill="#FFFFFF" fill-opacity="0.14"/>
+  <!-- Bold geometric Z -->
+  <path
+    fill="#071018"
+    d="M30 30h68a6 6 0 0 1 0 12H55.2L92.6 82.4A6 6 0 0 1 88.4 92H28a6 6 0 1 1 0-12h42.8L33.4 39.6A6 6 0 0 1 37.6 30H30z"
+  />
+  <!-- Settlement rail cutting the diagonal — dual-currency pulse -->
+  <path
+    fill="url(#zp-rail)"
+    d="M40 78.5 81.5 41.5a4.2 4.2 0 0 1 5.9.3l.2.3a4.2 4.2 0 0 1-.3 5.9L45.8 84.7a4.2 4.2 0 0 1-5.9-.3l-.2-.3a4.2 4.2 0 0 1 .3-5.6z"
+  />
+  <!-- Coin node (USDT↔INR) -->
+  <circle cx="90" cy="38" r="9" fill="#071018"/>
+  <circle cx="90" cy="38" r="5.5" fill="#E0F7F4"/>
+  <circle cx="38" cy="90" r="9" fill="#071018"/>
+  <circle cx="38" cy="90" r="5.5" fill="#00B4A0"/>
+</svg>

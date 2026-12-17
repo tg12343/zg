@@ -1,0 +1,14 @@
+---
+description: ZingPay persistent UI/UX design system — apply on all frontend work
+globs: "apps/{users,agents,admin}/src/**/*.{tsx,ts,css}"
+alwaysApply: true
+---
+
+# ZingPay Design Rules
+
+Product is **ZingPay**. Full system: `docs/design-system.md` and `.cursor/skills/zingpay-design/SKILL.md`.
+
+- Cool `#F6F8FB` canvas · navy ink · teal accent `#00B4A0` only
+- Syne + Plus Jakarta Sans · tabular money · hairline borders
+- Mobile-first 44px targets · restrained motion · no purple/cream AI kitsch
+- Design-only: never break auth, APIs, or real content

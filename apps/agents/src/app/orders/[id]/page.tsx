@@ -1,0 +1,39 @@
+"use client";
+
+import { OrderChat } from "@/components/agent/OrderChat";
+import { portalHref } from "@/lib/portals";
+import { ChevronLeft, X } from "lucide-react";
+import Link from "next/link";
+import { use } from "react";
+
+export default function AgentOrderChatPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
+  const backHref = portalHref("agent", "/orders");
+
+  return (
+    <div className="flex h-[calc(100dvh-3.25rem-env(safe-area-inset-top,0px))] flex-col gap-2">
+      <div className="flex shrink-0 items-center justify-between gap-2">
+        <Link
+          href={backHref}
+          className="ios-press inline-flex min-h-9 items-center gap-0.5 text-[12px] font-semibold text-ink-soft"
+        >
+          <ChevronLeft size={15} /> Orders
+        </Link>
+        <Link
+          href={backHref}
+          aria-label="Close chat"
+          className="ios-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-bg-elevated text-ink"
+        >
+          <X size={15} />
+        </Link>
+      </div>
+      <div className="min-h-0 flex-1">
+        <OrderChat orderId={id} selfRole="agent" />
+      </div>
+    </div>
+  );
+}

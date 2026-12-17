@@ -1,0 +1,197 @@
+@import "tailwindcss";
+
+:root {
+  /* ZingPay — Mercury authority × Stripe canvas × Linear chrome */
+  --bg: #f6f8fb;
+  --bg-elevated: #ffffff;
+  --bg-muted: #eef1f6;
+  --ink: #0a1628;
+  --ink-soft: #4a5568;
+  --ink-faint: #8b95a5;
+  --line: rgba(10, 22, 40, 0.08);
+  --line-strong: rgba(10, 22, 40, 0.14);
+  --accent: #00b4a0;
+  --accent-soft: #e0f7f4;
+  --accent-glow: rgba(0, 180, 160, 0.22);
+  --navy: #070f1a;
+  --navy-elevated: #111b2c;
+  --danger: #c23030;
+  --danger-soft: #fdeceb;
+  --warning: #b54708;
+  --warning-soft: #fef0c7;
+  --success: #0d8a62;
+  --success-soft: #e3f8ef;
+  --shadow-soft: 0 10px 30px -18px rgba(10, 22, 40, 0.18);
+  --shadow-sheet: 0 -12px 40px -20px rgba(10, 22, 40, 0.14);
+  --radius-control: 14px;
+  --radius-card: 18px;
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 68px;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-muted: var(--bg-muted);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-navy: var(--navy);
+  --color-navy-elevated: var(--navy-elevated);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: auto;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+/* Form fields use their own soft border focus — no sharp green halo. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[data-no-focus-ring]:focus-visible,
+[data-no-focus-ring]:focus-within {
+  outline: none;
+}
+
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.surface-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.glass-nav {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-soft);
+}
+
+.glass-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.glass-tabbar {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border-top: 1px solid var(--line);
+  box-shadow: var(--shadow-sheet);
+}
+
+.ios-press {
+  transition:
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease,
+    background-color 0.16s ease;
+}
+.ios-press:active {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rise-d1 { animation-delay: 0.05s; }
+.rise-d2 { animation-delay: 0.1s; }
+.rise-d3 { animation-delay: 0.15s; }
+.rise-d4 { animation-delay: 0.2s; }
+
+.hero-dark {
+  background:
+    radial-gradient(ellipse 70% 55% at 88% 12%, rgba(0, 180, 160, 0.2), transparent 55%),
+    radial-gradient(ellipse 45% 40% at 8% 85%, rgba(0, 180, 160, 0.07), transparent 50%),
+    linear-gradient(165deg, #070f1a 0%, #0c1829 52%, #0a1628 100%);
+}
+
+.mesh-soft {
+  background:
+    radial-gradient(ellipse 60% 40% at 100% -10%, rgba(0, 180, 160, 0.08), transparent 50%),
+    radial-gradient(ellipse 40% 30% at -5% 20%, rgba(10, 22, 40, 0.04), transparent 45%),
+    var(--bg);
+}
+
+@media (max-width: 639px) {
+  body { font-size: 16px; }
+  input, select, textarea, button { font-size: 16px; }
+
+  .ios-press { min-height: 44px; }
+  .glass-tabbar a { min-height: 48px; }
+
+  main {
+    content-visibility: auto;
+  }
+}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  .safe-pb {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none !important; }
+  .ios-press { transition: none; }
+  html { scroll-behavior: auto; }
+}
