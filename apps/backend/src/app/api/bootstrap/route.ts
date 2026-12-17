@@ -23,9 +23,14 @@ function mapUser(row: Record<string, unknown>, roleForce?: Role): User {
     status: (row.status as "active" | "locked") || "active",
     createdAt: String(row.created_at || new Date().toISOString()),
     bank: (row.bank as User["bank"]) || undefined,
+    paymentMethods: Array.isArray(row.payment_methods)
+      ? (row.payment_methods as User["paymentMethods"])
+      : [],
+    avatarUrl: row.avatar_url ? String(row.avatar_url) : undefined,
     withdrawalLimitUsdt: row.withdrawal_limit_usdt
       ? Number(row.withdrawal_limit_usdt)
       : undefined,
+    mpin: row.mpin_hash ? "****" : undefined,
   };
 }
 
@@ -57,7 +62,7 @@ function mapAdmin(row: Record<string, unknown>): User {
 }
 
 const userCols =
-  "id, phone, name, email, role, invite_code, referred_by, agent_id, balance_usdt, balance_inr, status, created_at, bank, withdrawal_limit_usdt";
+  "id, phone, name, email, role, invite_code, referred_by, agent_id, balance_usdt, balance_inr, status, created_at, bank, payment_methods, avatar_url, mpin_hash, withdrawal_limit_usdt";
 
 export async function GET(req: Request) {
   if (!isSupabaseConfigured()) {

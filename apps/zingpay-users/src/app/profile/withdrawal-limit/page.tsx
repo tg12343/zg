@@ -3,10 +3,12 @@
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { BackLink } from "@/components/user/BackLink";
 import { UserShell } from "@/components/user/UserShell";
+import { apiGet } from "@/lib/api/client";
 import { formatUsdt } from "@/lib/format";
 import { useAppStore } from "@/lib/store";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { useEffect } from "react";
 import { portalHref } from "@/lib/portals";
 
 export default function WithdrawalLimitPage() {
@@ -18,9 +20,37 @@ export default function WithdrawalLimitPage() {
 }
 
 function WithdrawalLimitInner() {
+  const upsertUser = useAppStore((s) => s.upsertUser);
   const user = useAppStore(
     (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const me = await apiGet<{
+        id: string;
+        balanceUsdt: number;
+        withdrawalLimitUsdt?: number | null;
+      }>("/api/auth/me");
+      if (cancelled || !me.ok) return;
+      const prev = useAppStore
+        .getState()
+        .users.find((u) => u.id === me.data.id);
+      if (!prev) return;
+      upsertUser({
+        ...prev,
+        balanceUsdt: Number(me.data.balanceUsdt) || 0,
+        withdrawalLimitUsdt:
+          me.data.withdrawalLimitUsdt == null
+            ? undefined
+            : Number(me.data.withdrawalLimitUsdt),
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [upsertUser]);
 
   if (!user) {
     return (

@@ -5,7 +5,7 @@ import { BackLink } from "@/components/user/BackLink";
 import { UserShell } from "@/components/user/UserShell";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Input";
-import { apiPut } from "@/lib/api/client";
+import { apiGet, apiPut } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { fileToCompressedDataUrl } from "@/lib/image";
 import {
@@ -15,7 +15,7 @@ import {
 } from "@/lib/payments";
 import { portalHref } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
-import type { PaymentMethod, PaymentMethodKind } from "@/lib/types";
+import type { PaymentMethod, PaymentMethodKind, User } from "@/lib/types";
 import {
   Building2,
   Check,
@@ -28,7 +28,13 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useMemo, useRef, useState, type ComponentType } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 
 const OPTION_ICONS: Record<
   PaymentMethodKind,
@@ -64,6 +70,7 @@ function emptyForm(kind: PaymentMethodKind) {
 
 function PaymentMethodInner() {
   const updateProfile = useAppStore((s) => s.updateProfile);
+  const upsertUser = useAppStore((s) => s.upsertUser);
   const user = useAppStore(
     (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
   );
@@ -72,7 +79,50 @@ function PaymentMethodInner() {
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const me = await apiGet<{
+        id: string;
+        paymentMethods?: PaymentMethod[];
+        bank?: User["bank"];
+        balanceUsdt: number;
+        balanceInr: number;
+        name: string;
+        phone: string;
+        inviteCode: string;
+        avatarUrl?: string;
+        hasMpin?: boolean;
+      }>("/api/auth/me");
+      if (cancelled) return;
+      if (me.ok) {
+        const prev =
+          useAppStore.getState().users.find((u) => u.id === me.data.id) || null;
+        const nextMethods = me.data.paymentMethods || [];
+        if (prev) {
+          upsertUser({
+            ...prev,
+            paymentMethods: nextMethods,
+            bank: me.data.bank || prev.bank,
+            balanceUsdt: Number(me.data.balanceUsdt) || prev.balanceUsdt,
+            balanceInr: Number(me.data.balanceInr) || prev.balanceInr,
+            name: me.data.name || prev.name,
+            phone: me.data.phone || prev.phone,
+            inviteCode: me.data.inviteCode || prev.inviteCode,
+            avatarUrl: me.data.avatarUrl || prev.avatarUrl,
+            mpin: me.data.hasMpin ? "****" : undefined,
+          });
+        }
+      }
+      setLoading(false);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [upsertUser]);
 
   const byKind = useMemo(() => {
     const map = new Map<PaymentMethodKind, PaymentMethod>();
@@ -83,7 +133,9 @@ function PaymentMethodInner() {
   if (!user) {
     return (
       <UserShell title="Payment methods">
-        <p className="text-[13px] text-ink-soft">Account not found.</p>
+        <p className="text-[13px] text-ink-soft">
+          {loading ? "Loading…" : "Account not found."}
+        </p>
       </UserShell>
     );
   }

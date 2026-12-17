@@ -3,9 +3,11 @@
 import { RequireAuth } from "@/components/auth/RequireAuth";
 import { BackLink } from "@/components/user/BackLink";
 import { UserShell } from "@/components/user/UserShell";
+import { apiGet } from "@/lib/api/client";
 import { portalHref } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
 import { MessageCircle, Send } from "lucide-react";
+import { useEffect, useState } from "react";
 
 export default function SupportPage() {
   return (
@@ -20,6 +22,23 @@ function SupportInner() {
   const user = useAppStore(
     (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
   );
+  const [telegram, setTelegram] = useState(settings.supportTelegram?.trim() || "");
+  const [whatsapp, setWhatsapp] = useState(settings.supportWhatsapp?.trim() || "");
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const res = await apiGet<{
+        settings: { supportTelegram?: string; supportWhatsapp?: string };
+      }>("/api/settings");
+      if (cancelled || !res.ok) return;
+      setTelegram(String(res.data.settings.supportTelegram || "").trim());
+      setWhatsapp(String(res.data.settings.supportWhatsapp || "").trim());
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (!user) {
     return (
@@ -28,9 +47,6 @@ function SupportInner() {
       </UserShell>
     );
   }
-
-  const telegram = settings.supportTelegram?.trim();
-  const whatsapp = settings.supportWhatsapp?.trim();
 
   return (
     <UserShell title="Support">

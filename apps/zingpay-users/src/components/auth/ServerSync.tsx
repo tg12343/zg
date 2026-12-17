@@ -23,7 +23,19 @@ export function ServerSync() {
       if (session.role === "agent" || session.role === "superadmin") {
         if (res.data.users.length) replaceUsers(res.data.users);
       } else if (res.data.me) {
-        upsertUser(res.data.me);
+        // Merge so a lean bootstrap payload never wipes payments/avatar/mpin.
+        const prev = useAppStore
+          .getState()
+          .users.find((u) => u.id === res.data.me!.id);
+        upsertUser({
+          ...prev,
+          ...res.data.me,
+          paymentMethods:
+            res.data.me.paymentMethods ?? prev?.paymentMethods ?? [],
+          bank: res.data.me.bank ?? prev?.bank,
+          avatarUrl: res.data.me.avatarUrl ?? prev?.avatarUrl,
+          mpin: res.data.me.mpin ?? prev?.mpin,
+        });
         for (const u of res.data.users) {
           if (u.id !== res.data.me.id) upsertUser(u);
         }
