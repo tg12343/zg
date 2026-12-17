@@ -114,8 +114,10 @@ function SellInner() {
   const user = useAppStore(
     (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
   );
+  const upsertUser = useAppStore((s) => s.upsertUser);
   const [ads, setAds] = useState<Ad[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
+  const [walletLive, setWalletLive] = useState<number | null>(null);
   const [amount, setAmount] = useState("");
   const [amountMode, setAmountMode] = useState<"usdt" | "inr">("usdt");
   const [filterAmount, setFilterAmount] = useState("");
@@ -132,18 +134,47 @@ function SellInner() {
     if (!silent && !cacheReady.current) setBooting(true);
     if (silent) setRefreshing(true);
     setError("");
-    const [adsRes, ordersRes] = await Promise.all([
+    const [adsRes, ordersRes, meRes] = await Promise.all([
       apiGet<{ ads: Ad[] }>("/api/ads"),
       apiGet<{ orders: Order[] }>("/api/sell-orders"),
+      apiGet<{
+        id: string;
+        balanceUsdt: number;
+        balanceInr: number;
+        name: string;
+        phone: string;
+        inviteCode: string;
+        paymentMethods?: NonNullable<typeof user>["paymentMethods"];
+      }>("/api/auth/me"),
     ]);
     if (ordersRes.ok) setOrders(ordersRes.data.orders);
     if (adsRes.ok) setAds(adsRes.data.ads);
     else setError(adsRes.error);
     if (!ordersRes.ok && !adsRes.ok) setError(ordersRes.error);
+    if (meRes.ok) {
+      const bal = Number(meRes.data.balanceUsdt) || 0;
+      setWalletLive(bal);
+      const prev =
+        useAppStore
+          .getState()
+          .users.find((u) => u.id === meRes.data.id) || null;
+      if (prev) {
+        upsertUser({
+          ...prev,
+          balanceUsdt: bal,
+          balanceInr: Number(meRes.data.balanceInr) || 0,
+          name: meRes.data.name || prev.name,
+          phone: meRes.data.phone || prev.phone,
+          inviteCode: meRes.data.inviteCode || prev.inviteCode,
+          paymentMethods:
+            meRes.data.paymentMethods || prev.paymentMethods || [],
+        });
+      }
+    }
     cacheReady.current = true;
     setBooting(false);
     setRefreshing(false);
-  }, []);
+  }, [upsertUser]);
 
   useEffect(() => {
     void load();
@@ -198,14 +229,16 @@ function SellInner() {
     );
   }
 
-  const walletUsdt = user?.balanceUsdt ?? 0;
+  // Prefer live /api/auth/me — persisted store often has stale 0 after deposit credit.
+  const walletUsdt =
+    walletLive != null ? walletLive : (user?.balanceUsdt ?? 0);
   const adAvailable = ad
     ? ad.availableUsdt != null
       ? ad.availableUsdt
       : ad.maxUsdt
     : 0;
   const tradeMax = ad
-    ? Math.min(ad.maxUsdt, adAvailable, walletUsdt || ad.maxUsdt)
+    ? Math.min(ad.maxUsdt, adAvailable, Math.max(0, walletUsdt))
     : 0;
 
   const usdtAmount = (() => {
@@ -338,9 +371,7 @@ function SellInner() {
               <button
                 type="button"
                 onClick={() =>
-                  setQuickUsdt(
-                    Math.min(tradeMax, walletUsdt || tradeMax) || ad.minUsdt,
-                  )
+                  setQuickUsdt(tradeMax > 0 ? tradeMax : ad.minUsdt)
                 }
                 className="ios-press mb-0.5 rounded-lg bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent"
               >

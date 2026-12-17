@@ -61,6 +61,7 @@ function HomeInner() {
   const user = useAppStore(
     (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
   );
+  const upsertUser = useAppStore((s) => s.upsertUser);
   const [recent, setRecent] = useState<HistoryRow[]>([]);
   const [summary, setSummary] = useState<HomeSummary | null>(null);
   const [error, setError] = useState("");
@@ -92,6 +93,17 @@ function HomeInner() {
       if (homeRes.ok) {
         setSummary(homeRes.data);
         setError("");
+        const prev = useAppStore
+          .getState()
+          .users.find((u) => u.id === useAppStore.getState().session?.userId);
+        if (prev) {
+          upsertUser({
+            ...prev,
+            balanceUsdt: homeRes.data.balanceUsdt,
+            balanceInr: homeRes.data.balanceInr,
+            inviteCode: homeRes.data.inviteCode || prev.inviteCode,
+          });
+        }
       } else {
         setError(homeRes.error);
       }
@@ -127,7 +139,7 @@ function HomeInner() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [upsertUser]);
 
   if (!user) {
     return (

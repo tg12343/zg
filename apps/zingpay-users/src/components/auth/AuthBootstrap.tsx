@@ -200,10 +200,11 @@ export function AuthBootstrap() {
         }
 
         try {
+          // Keep timeout high enough for hosted /api proxy; short races left store balance at 0.
           const me = await Promise.race([
             apiGet<MeResponse>("/api/auth/me"),
             new Promise<null>((resolve) => {
-              window.setTimeout(() => resolve(null), 1500);
+              window.setTimeout(() => resolve(null), 8000);
             }),
           ]);
           if (!alive) return;
