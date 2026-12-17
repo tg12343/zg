@@ -145,10 +145,22 @@ function AuthInner() {
     hydrateSession(session);
     useAppStore.getState().setAuthReady(true);
 
-    // Split ports/subdomains: hop to role origin with JWT in query
+    const path = opts?.needsSetup
+      ? "/profile/setup"
+      : roleHomePath(role);
+
+    // Split ports/subdomains: hop to role origin with JWT in query.
+    // Stay relative when already on the correct host (avoids localhost fallbacks).
     if (portalsUseSubdomains()) {
       const origin = roleHomeOrigin(role);
-      const path = opts?.needsSetup ? "/profile/setup" : "/";
+      const here =
+        typeof window !== "undefined"
+          ? window.location.origin.replace(/\/$/, "")
+          : "";
+      if (here && here === origin) {
+        window.location.href = path;
+        return;
+      }
       const payload = encodeURIComponent(
         JSON.stringify({
           userId: session.userId,
@@ -161,9 +173,7 @@ function AuthInner() {
       return;
     }
 
-    window.location.href = opts?.needsSetup
-      ? "/profile/setup"
-      : roleHomePath(role);
+    window.location.href = path;
   };
 
   const applyAuthUser = (u: AuthUser) => {

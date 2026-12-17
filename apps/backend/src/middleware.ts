@@ -16,12 +16,15 @@ function allowedOrigins(): string[] {
       if (v) out.push(v);
     }
   }
-  // Local defaults
+  // Local + hosted Vercel defaults (portal → API when not same-origin proxied)
   for (const d of [
     "http://localhost:3010",
     "http://localhost:3011",
     "http://localhost:3012",
     "http://localhost:3013",
+    "https://zingpay-users.vercel.app",
+    "https://zingpay-agent.vercel.app",
+    "https://zingpay-admin.vercel.app",
   ]) {
     if (!out.includes(d)) out.push(d);
   }

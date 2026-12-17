@@ -1,17 +1,25 @@
 /**
  * Portal origins — each frontend is its own Vercel project / local port.
  * Backend is separate (VPS) via NEXT_PUBLIC_API_URL.
+ *
+ * IMPORTANT: Next only inlines NEXT_PUBLIC_* with static property access
+ * (`process.env.NEXT_PUBLIC_APP_URL`). Dynamic `process.env[key]` stays
+ * empty in the browser and used to fall back to localhost after login.
  */
 
 export type PortalId = "www" | "app" | "agent" | "admin";
 
-function envUrl(key: string) {
-  return process.env[key]?.replace(/\/$/, "") || "";
+function stripSlash(url: string) {
+  return url.replace(/\/$/, "");
+}
+
+function envUrl(raw: string | undefined) {
+  return raw ? stripSlash(raw) : "";
 }
 
 /** Absolute API origin. Empty → same-origin `/api` (avoid in split deploy). */
 export function apiOrigin(): string {
-  const fromEnv = envUrl("NEXT_PUBLIC_API_URL");
+  const fromEnv = envUrl(process.env.NEXT_PUBLIC_API_URL);
   if (fromEnv) return fromEnv;
   // Dev fallback when a shared package didn't get NEXT_PUBLIC_* inlined
   if (process.env.NODE_ENV !== "production") return "http://localhost:3020";
@@ -20,10 +28,13 @@ export function apiOrigin(): string {
 
 export function portalOrigin(portal: PortalId): string {
   const map: Record<PortalId, string> = {
-    www: envUrl("NEXT_PUBLIC_WWW_URL") || envUrl("NEXT_PUBLIC_APP_URL") || "http://localhost:3010",
-    app: envUrl("NEXT_PUBLIC_APP_URL") || "http://localhost:3010",
-    agent: envUrl("NEXT_PUBLIC_AGENT_URL") || "http://localhost:3012",
-    admin: envUrl("NEXT_PUBLIC_ADMIN_URL") || "http://localhost:3013",
+    www:
+      envUrl(process.env.NEXT_PUBLIC_WWW_URL) ||
+      envUrl(process.env.NEXT_PUBLIC_APP_URL) ||
+      "http://localhost:3010",
+    app: envUrl(process.env.NEXT_PUBLIC_APP_URL) || "http://localhost:3010",
+    agent: envUrl(process.env.NEXT_PUBLIC_AGENT_URL) || "http://localhost:3012",
+    admin: envUrl(process.env.NEXT_PUBLIC_ADMIN_URL) || "http://localhost:3013",
   };
   return map[portal];
 }
