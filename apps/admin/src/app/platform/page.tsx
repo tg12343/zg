@@ -11,43 +11,59 @@ import { useCallback, useEffect, useState, type FormEvent } from "react";
 type Settings = {
   usdtInrRate: number;
   minUsdtDeposit: number;
+  minSellUsdt: number;
   teamCommissionPercent: number;
   trc20Address: string;
   bep20Address: string;
   trc20QrUrl: string;
   bep20QrUrl: string;
+  supportTelegram: string;
+  supportWhatsapp: string;
+  apkUrl: string;
 };
 
 type FormState = {
   usdtInrRate: string;
   minUsdtDeposit: string;
+  minSellUsdt: string;
   teamCommissionPercent: string;
   trc20Address: string;
   bep20Address: string;
   trc20QrUrl: string;
   bep20QrUrl: string;
+  supportTelegram: string;
+  supportWhatsapp: string;
+  apkUrl: string;
 };
 
 function fromSettings(s: Settings): FormState {
   return {
     usdtInrRate: String(s.usdtInrRate),
     minUsdtDeposit: String(s.minUsdtDeposit),
+    minSellUsdt: String(s.minSellUsdt ?? 10),
     teamCommissionPercent: String(s.teamCommissionPercent ?? 3),
     trc20Address: s.trc20Address,
     bep20Address: s.bep20Address,
     trc20QrUrl: s.trc20QrUrl,
     bep20QrUrl: s.bep20QrUrl,
+    supportTelegram: s.supportTelegram || "",
+    supportWhatsapp: s.supportWhatsapp || "",
+    apkUrl: s.apkUrl || "",
   };
 }
 
 const empty: FormState = {
   usdtInrRate: "90",
   minUsdtDeposit: "20",
+  minSellUsdt: "10",
   teamCommissionPercent: "3",
   trc20Address: "",
   bep20Address: "",
   trc20QrUrl: "",
   bep20QrUrl: "",
+  supportTelegram: "",
+  supportWhatsapp: "",
+  apkUrl: "",
 };
 
 export default function SuperPlatformPage() {
@@ -92,6 +108,7 @@ export default function SuperPlatformPage() {
 
     const rate = Number(form.usdtInrRate);
     const min = Number(form.minUsdtDeposit);
+    const minSell = Number(form.minSellUsdt);
     const commission = Number(form.teamCommissionPercent);
     if (!Number.isFinite(rate) || rate <= 0) {
       setError("USDT / INR rate must be greater than 0.");
@@ -99,6 +116,10 @@ export default function SuperPlatformPage() {
     }
     if (!Number.isFinite(min) || min < 0) {
       setError("Minimum USDT deposit must be 0 or more.");
+      return;
+    }
+    if (!Number.isFinite(minSell) || minSell < 0) {
+      setError("Minimum sell USDT must be 0 or more.");
       return;
     }
     if (!Number.isFinite(commission) || commission < 0 || commission > 100) {
@@ -110,11 +131,15 @@ export default function SuperPlatformPage() {
     const res = await apiPatch<{ settings: Settings }>("/api/admin/settings", {
       usdtInrRate: rate,
       minUsdtDeposit: min,
+      minSellUsdt: minSell,
       teamCommissionPercent: commission,
       trc20Address: form.trc20Address.trim(),
       bep20Address: form.bep20Address.trim(),
       trc20QrUrl: form.trc20QrUrl.trim(),
       bep20QrUrl: form.bep20QrUrl.trim(),
+      supportTelegram: form.supportTelegram.trim(),
+      supportWhatsapp: form.supportWhatsapp.trim(),
+      apkUrl: form.apkUrl.trim(),
     });
     setBusy(false);
     if (!res.ok) {
@@ -133,7 +158,7 @@ export default function SuperPlatformPage() {
     <div className="rise space-y-4">
       <PageIntro
         title="Platform"
-        lede="Global USDT rate, team commission, and deposit wallets."
+        lede="Global USDT rate, team commission, deposit wallets, and support links."
       />
 
       {loading ? (
@@ -169,8 +194,8 @@ export default function SuperPlatformPage() {
                   Live settings
                 </p>
                 <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">
-                  Saving updates rate, commission, and wallets for every member
-                  immediately.
+                  Saving updates rate, commission, wallets, and support links for
+                  every member immediately.
                 </p>
               </div>
             </div>
@@ -182,7 +207,7 @@ export default function SuperPlatformPage() {
                 <p className="font-display text-[15px] font-semibold">
                   Rate and limits
                 </p>
-                <div className="mt-3 grid gap-4 sm:grid-cols-3">
+                <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <Field label="USDT / INR rate" hint="Rupees per 1 USDT.">
                     <Input
                       inputMode="decimal"
@@ -195,6 +220,13 @@ export default function SuperPlatformPage() {
                       inputMode="decimal"
                       value={form.minUsdtDeposit}
                       onChange={(e) => set("minUsdtDeposit", e.target.value)}
+                    />
+                  </Field>
+                  <Field label="Minimum sell USDT">
+                    <Input
+                      inputMode="decimal"
+                      value={form.minSellUsdt}
+                      onChange={(e) => set("minSellUsdt", e.target.value)}
                     />
                   </Field>
                   <Field
@@ -239,6 +271,41 @@ export default function SuperPlatformPage() {
                     <Input
                       value={form.bep20QrUrl}
                       onChange={(e) => set("bep20QrUrl", e.target.value)}
+                    />
+                  </Field>
+                </div>
+              </div>
+
+              <div>
+                <p className="font-display text-[15px] font-semibold">
+                  Support and APK
+                </p>
+                <div className="mt-3 grid gap-4">
+                  <Field
+                    label="Support Telegram"
+                    hint="Full URL, e.g. https://t.me/yourdesk"
+                  >
+                    <Input
+                      value={form.supportTelegram}
+                      onChange={(e) => set("supportTelegram", e.target.value)}
+                      placeholder="https://t.me/…"
+                    />
+                  </Field>
+                  <Field
+                    label="Support WhatsApp"
+                    hint="Full URL, e.g. https://wa.me/91…"
+                  >
+                    <Input
+                      value={form.supportWhatsapp}
+                      onChange={(e) => set("supportWhatsapp", e.target.value)}
+                      placeholder="https://wa.me/…"
+                    />
+                  </Field>
+                  <Field label="APK download URL">
+                    <Input
+                      value={form.apkUrl}
+                      onChange={(e) => set("apkUrl", e.target.value)}
+                      placeholder="https://…/zingpay.apk"
                     />
                   </Field>
                 </div>

@@ -19,6 +19,7 @@ export default function SupportPage() {
 
 function SupportInner() {
   const settings = useAppStore((s) => s.settings);
+  const updateSettings = useAppStore((s) => s.updateSettings);
   const user = useAppStore(
     (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
   );
@@ -29,16 +30,29 @@ function SupportInner() {
     let cancelled = false;
     (async () => {
       const res = await apiGet<{
-        settings: { supportTelegram?: string; supportWhatsapp?: string };
+        settings: {
+          supportTelegram?: string;
+          supportWhatsapp?: string;
+          apkUrl?: string;
+        };
       }>("/api/settings");
       if (cancelled || !res.ok) return;
-      setTelegram(String(res.data.settings.supportTelegram || "").trim());
-      setWhatsapp(String(res.data.settings.supportWhatsapp || "").trim());
+      const nextTelegram = String(res.data.settings.supportTelegram || "").trim();
+      const nextWhatsapp = String(res.data.settings.supportWhatsapp || "").trim();
+      setTelegram(nextTelegram);
+      setWhatsapp(nextWhatsapp);
+      updateSettings({
+        supportTelegram: nextTelegram,
+        supportWhatsapp: nextWhatsapp,
+        ...(res.data.settings.apkUrl
+          ? { apkUrl: String(res.data.settings.apkUrl) }
+          : {}),
+      });
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [updateSettings]);
 
   if (!user) {
     return (

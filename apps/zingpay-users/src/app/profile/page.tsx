@@ -4,6 +4,7 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { UserShell } from "@/components/user/UserShell";
 import { Button } from "@/components/ui/Button";
 import { StatPill } from "@/components/ui/Card";
+import { apiGet } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatUsdt, prettyPhone } from "@/lib/format";
 import { methodSummary } from "@/lib/payments";
@@ -32,11 +33,73 @@ export default function ProfilePage() {
 
 function ProfileInner() {
   const settings = useAppStore((s) => s.settings);
+  const updateSettings = useAppStore((s) => s.updateSettings);
+  const upsertUser = useAppStore((s) => s.upsertUser);
   const logout = useAppStore((s) => s.logout);
   const user = useAppStore(
     (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
   );
   const [guideOpen, setGuideOpen] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const [settingsRes, meRes] = await Promise.all([
+        apiGet<{
+          settings: {
+            apkUrl?: string;
+            supportTelegram?: string;
+            supportWhatsapp?: string;
+          };
+        }>("/api/settings"),
+        apiGet<{
+          id: string;
+          paymentMethods?: NonNullable<typeof user>["paymentMethods"];
+          bank?: NonNullable<typeof user>["bank"];
+          avatarUrl?: string;
+          balanceUsdt: number;
+          balanceInr: number;
+          hasMpin?: boolean;
+        }>("/api/auth/me"),
+      ]);
+      if (cancelled) return;
+      if (settingsRes.ok) {
+        const prevSettings = useAppStore.getState().settings;
+        updateSettings({
+          apkUrl: String(
+            settingsRes.data.settings.apkUrl || prevSettings.apkUrl || "",
+          ),
+          supportTelegram: String(
+            settingsRes.data.settings.supportTelegram || "",
+          ),
+          supportWhatsapp: String(
+            settingsRes.data.settings.supportWhatsapp || "",
+          ),
+        });
+      }
+      if (meRes.ok) {
+        const prev = useAppStore
+          .getState()
+          .users.find((u) => u.id === meRes.data.id);
+        if (prev) {
+          upsertUser({
+            ...prev,
+            paymentMethods: meRes.data.paymentMethods || prev.paymentMethods || [],
+            bank: meRes.data.bank || prev.bank,
+            avatarUrl: meRes.data.avatarUrl || prev.avatarUrl,
+            balanceUsdt: Number(meRes.data.balanceUsdt) || prev.balanceUsdt,
+            balanceInr: Number(meRes.data.balanceInr) || prev.balanceInr,
+            mpin: meRes.data.hasMpin ? "****" : undefined,
+          });
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // Intentionally once on mount — live hydrate from Supabase.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updateSettings, upsertUser]);
 
   useEffect(() => {
     if (!guideOpen) return;

@@ -525,6 +525,8 @@ export const useAppStore = create<AppState>()(
           apkUrl: state.settings.apkUrl,
           trc20Address: state.settings.trc20Address,
           bep20Address: state.settings.bep20Address,
+          supportTelegram: state.settings.supportTelegram,
+          supportWhatsapp: state.settings.supportWhatsapp,
         },
       }),
     },

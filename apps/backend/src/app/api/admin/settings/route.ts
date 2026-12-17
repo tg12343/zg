@@ -26,11 +26,15 @@ export async function PATCH(req: Request) {
   const body = (await req.json().catch(() => null)) as {
     usdtInrRate?: number;
     minUsdtDeposit?: number;
+    minSellUsdt?: number;
     teamCommissionPercent?: number;
     trc20Address?: string;
     bep20Address?: string;
     trc20QrUrl?: string;
     bep20QrUrl?: string;
+    supportTelegram?: string;
+    supportWhatsapp?: string;
+    apkUrl?: string;
   } | null;
 
   const patch: Record<string, unknown> = {
@@ -52,6 +56,13 @@ export async function PATCH(req: Request) {
     }
     patch.min_usdt_deposit = min;
   }
+  if (body?.minSellUsdt !== undefined) {
+    const min = Number(body.minSellUsdt);
+    if (!Number.isFinite(min) || min < 0) {
+      return jsonErr("Enter a valid minimum sell amount.");
+    }
+    patch.min_sell_usdt = min;
+  }
   if (body?.teamCommissionPercent !== undefined) {
     const pct = Number(body.teamCommissionPercent);
     if (!Number.isFinite(pct) || pct < 0 || pct > 100) {
@@ -70,6 +81,15 @@ export async function PATCH(req: Request) {
   }
   if (body?.bep20QrUrl !== undefined) {
     patch.bep20_qr_url = String(body.bep20QrUrl || "").trim();
+  }
+  if (body?.supportTelegram !== undefined) {
+    patch.support_telegram = String(body.supportTelegram || "").trim();
+  }
+  if (body?.supportWhatsapp !== undefined) {
+    patch.support_whatsapp = String(body.supportWhatsapp || "").trim();
+  }
+  if (body?.apkUrl !== undefined) {
+    patch.apk_url = String(body.apkUrl || "").trim();
   }
 
   if (Object.keys(patch).length <= 2) return jsonErr("Nothing to update.");
