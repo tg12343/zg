@@ -516,6 +516,8 @@ export const useAppStore = create<AppState>()(
           minSellUsdt: state.settings.minSellUsdt,
           teamCommissionPercent: state.settings.teamCommissionPercent,
           apkUrl: state.settings.apkUrl,
+          supportTelegram: state.settings.supportTelegram,
+          supportWhatsapp: state.settings.supportWhatsapp,
         },
       }),
     },
