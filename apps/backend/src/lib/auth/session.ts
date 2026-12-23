@@ -94,8 +94,8 @@ export async function getSession(): Promise<SessionPayload | null> {
 
 /**
  * Resolve session for API routes.
- * Prefer Bearer when present (client stash after cross-port hop), and keep the
- * httpOnly cookie in sync — stale cookies caused agent APIs to see a user JWT.
+ * Prefer Bearer when present (client stash after cross-port hop).
+ * Cookie writes stay on login, session sync, and logout.
  */
 export async function getSessionFromRequest(
   req: Request,
@@ -104,17 +104,9 @@ export async function getSessionFromRequest(
   const bearer = auth.match(/^Bearer\s+(.+)$/i)?.[1]?.trim();
   if (bearer) {
     const fromBearer = await verifySessionToken(bearer);
-    if (fromBearer) {
-      const fromCookie = await getSession();
-      if (
-        !fromCookie ||
-        fromCookie.sub !== fromBearer.sub ||
-        fromCookie.role !== fromBearer.role
-      ) {
-        await setSessionCookieFromToken(bearer);
-      }
-      return fromBearer;
-    }
+    // Do not rewrite the cookie here. A request that left before logout
+    // would otherwise restore the previous user's session.
+    if (fromBearer) return fromBearer;
   }
 
   return getSession();

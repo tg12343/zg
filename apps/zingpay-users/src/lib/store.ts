@@ -67,7 +67,7 @@ interface AppState {
   setAuthReady: (ready: boolean) => void;
   upsertUser: (user: User) => void;
   replaceUsers: (users: User[]) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
   register: (input: {
     phone: string;
     password: string;
@@ -188,10 +188,10 @@ export const useAppStore = create<AppState>()(
         set({ users });
       },
 
-      logout: () => {
+      logout: async () => {
         clearDurableSession();
         set({ session: null });
-        void apiPost("/api/auth/logout").catch(() => {});
+        await apiPost("/api/auth/logout", {}).catch(() => {});
       },
 
       register: ({ phone, password, name, invite }) => {

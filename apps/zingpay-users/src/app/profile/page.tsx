@@ -4,7 +4,7 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { UserShell } from "@/components/user/UserShell";
 import { Button } from "@/components/ui/Button";
 import { StatPill } from "@/components/ui/Card";
-import { apiGet, apiPost } from "@/lib/api/client";
+import { apiGet } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatUsdt, prettyPhone } from "@/lib/format";
 import { methodSummary } from "@/lib/payments";
@@ -278,14 +278,11 @@ function ProfileInner() {
           variant="danger"
           className="h-12 w-full text-[14px]"
           onClick={() => {
-            logout();
-            void apiPost("/api/auth/logout")
-              .catch(() => {})
-              .finally(() => {
-                window.location.href = portalHref("app", "/auth", {
-                  absolute: true,
-                });
+            void logout().finally(() => {
+              window.location.href = portalHref("app", "/auth", {
+                absolute: true,
               });
+            });
           }}
         >
           <LogOut size={16} /> Log out
