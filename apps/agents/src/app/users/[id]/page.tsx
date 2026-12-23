@@ -200,7 +200,7 @@ export default function UserDetailPage() {
             <div className="flex items-center gap-2">
               <StatusBadge status={user.status} />
               <span className="text-[11px] uppercase tracking-[0.12em] text-ink-faint">
-                {user.inviteCode}
+                Member
               </span>
             </div>
             {user.email ? (
@@ -284,8 +284,6 @@ export default function UserDetailPage() {
         <dl className="mt-3 space-y-2.5 text-[13px]">
           <Row label="Phone" value={user.phone || "—"} />
           <Row label="Email" value={user.email || "—"} />
-          <Row label="Invite" value={user.inviteCode || "—"} />
-          <Row label="Referred by" value={user.referredBy || "—"} />
         </dl>
       </section>
 

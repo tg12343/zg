@@ -230,7 +230,7 @@ export default function AgentDetailPage({
           </Link>
           <PageIntro
             title={agent.name}
-            lede={`@${agent.username} · invite ${agent.inviteCode}`}
+            lede={`@${agent.username}`}
           />
         </div>
         <span
@@ -335,7 +335,6 @@ export default function AgentDetailPage({
             <dl className="space-y-2 text-[12px]">
               <Row label="Name" value={agent.name} />
               <Row label="Username" value={`@${agent.username}`} mono />
-              <Row label="Invite" value={agent.inviteCode} mono />
               <Row label="Joined" value={formatWhen(agent.createdAt)} />
               <Row
                 label="Completed INR"

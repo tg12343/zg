@@ -5,6 +5,7 @@ import {
   mapDeposit,
   type DepositRow,
 } from "@/lib/deposits";
+import { creditReferralCommission } from "@/lib/referrals";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -92,6 +93,14 @@ export async function PATCH(
   if (updErr || !updated) {
     console.error("[admin/deposits PATCH]", updErr?.message);
     return jsonErr("Could not update deposit.", 500);
+  }
+
+  if (nextStatus === "approved") {
+    await creditReferralCommission(db, {
+      depositId: deposit.id,
+      refereeId: String(deposit.user_id),
+      depositUsdt: Number(deposit.amount_usdt),
+    });
   }
 
   await db.from("audits").insert({

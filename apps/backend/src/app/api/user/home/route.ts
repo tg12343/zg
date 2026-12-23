@@ -1,6 +1,7 @@
 import { jsonErr, jsonOk } from "@/lib/api/http";
 import { getSessionFromRequest } from "@/lib/auth/session";
 import { getPlatformSettings } from "@/lib/platform-settings";
+import { referralSummary } from "@/lib/referrals";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -88,7 +89,7 @@ export async function GET(req: Request) {
 
   const invite = String(me.invite_code || "");
 
-  const [depRes, sellRes, teamRes] = await Promise.all([
+  const [depRes, sellRes, team] = await Promise.all([
     db
       .from("deposits")
       .select("amount_usdt, status, created_at")
@@ -101,31 +102,8 @@ export async function GET(req: Request) {
       .eq("user_id", session.sub)
       .order("created_at", { ascending: false })
       .limit(200),
-    invite
-      ? db
-          .from("users")
-          .select("id")
-          .eq("role", "user")
-          .ilike("referred_by", invite)
-          .limit(500)
-      : Promise.resolve({ data: [] as { id: string }[], error: null }),
+    referralSummary(db, invite, session.sub),
   ]);
-
-  const teamIds = (teamRes.data || []).map((t) => String(t.id));
-  let teamDepositedUsdt = 0;
-  if (teamIds.length > 0) {
-    const { data: teamDeps } = await db
-      .from("deposits")
-      .select("amount_usdt, status")
-      .in("user_id", teamIds)
-      .in("status", ["approved", "completed", "pending"]);
-    teamDepositedUsdt = (teamDeps || [])
-      .filter((d) => d.status !== "rejected")
-      .reduce((s, d) => s + Number(d.amount_usdt || 0), 0);
-  }
-
-  const pct = platform.teamCommissionPercent;
-  const teamEarnedUsdt = +((teamDepositedUsdt * pct) / 100).toFixed(4);
 
   const deposits = depRes.data || [];
   const sells = sellRes.data || [];
@@ -137,10 +115,11 @@ export async function GET(req: Request) {
     balanceInr: Number(me.balance_inr || 0),
     inviteCode: invite,
     team: {
-      members: teamIds.length,
-      depositedUsdt: +teamDepositedUsdt.toFixed(6),
-      earnedUsdt: teamEarnedUsdt,
-      commissionPercent: pct,
+      members: team.members,
+      memberList: team.memberList,
+      depositedUsdt: team.depositedUsdt,
+      earnedUsdt: team.earnedUsdt,
+      commissionPercent: team.commissionPercent,
     },
     today: sumActivity(deposits, sells, rate, true),
     allTime: sumActivity(deposits, sells, rate, false),

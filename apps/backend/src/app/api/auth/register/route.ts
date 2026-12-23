@@ -6,6 +6,10 @@ import {
 } from "@/lib/auth/pending-phone";
 import { setSessionCookie } from "@/lib/auth/session";
 import { verifyPhoneChallenge } from "@/lib/otp/verify";
+import {
+  allocateUserInviteCode,
+  findUserReferrer,
+} from "@/lib/referrals";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
@@ -64,16 +68,16 @@ export async function POST(req: Request) {
     .maybeSingle();
   if (existing) return jsonErr("Email already registered.", 409);
 
+  let referredBy: string | null = null;
+  let agentId: string | null = null;
   if (invite) {
-    const { data: referrer } = await db
-      .from("users")
-      .select("id")
-      .ilike("invite_code", invite)
-      .maybeSingle();
-    if (!referrer) return jsonErr("Invite code not found.", 400);
+    const found = await findUserReferrer(db, invite);
+    if (!found.ok) return jsonErr(found.error, 400);
+    referredBy = found.referrer?.inviteCode || null;
+    agentId = found.referrer?.agentId || null;
   }
 
-  const inviteCode = `ZP${Math.floor(1000 + Math.random() * 9000)}`;
+  const inviteCode = await allocateUserInviteCode(db);
   const phone = pendingPhoneFromEmail(email);
   const password_hash = await randomUnusablePasswordHash();
 
@@ -86,7 +90,8 @@ export async function POST(req: Request) {
       email,
       role: "user",
       invite_code: inviteCode,
-      referred_by: invite,
+      referred_by: referredBy,
+      agent_id: agentId,
       balance_usdt: 0,
       balance_inr: 0,
       status: "active",
@@ -106,6 +111,9 @@ export async function POST(req: Request) {
       );
     }
     if (error?.code === "23505") {
+      if (/invite_code/i.test(error.message || "")) {
+        return jsonErr("Could not allocate an invite code. Try again.", 500);
+      }
       return jsonErr("Email already registered.", 409);
     }
     return jsonErr("Registration failed. Try again.", 500);

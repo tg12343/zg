@@ -218,14 +218,19 @@ export const useAppStore = create<AppState>()(
         const inviteTrim = invite?.trim().toUpperCase() || "";
         let agentId: string | undefined;
         if (inviteTrim) {
+          if (inviteTrim.startsWith("AG")) {
+            return {
+              ok: false,
+              message: "Use a member invite code. Agent codes are not accepted.",
+            };
+          }
           const referrer = get().users.find(
             (u) => u.inviteCode.toUpperCase() === inviteTrim,
           );
-          if (!referrer) {
+          if (!referrer || referrer.role !== "user") {
             return { ok: false, message: "Invite code not found." };
           }
-          if (referrer.role === "agent") agentId = referrer.id;
-          else if (referrer.agentId) agentId = referrer.agentId;
+          if (referrer.agentId) agentId = referrer.agentId;
         }
         const inviteCode = `ZP${Math.floor(1000 + Math.random() * 9000)}`;
         const user: User = {

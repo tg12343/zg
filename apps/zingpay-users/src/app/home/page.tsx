@@ -356,7 +356,7 @@ function HomeInner() {
               Invite & earn
             </span>
             <span className="mt-0.5 block text-[13px] font-semibold leading-snug">
-              {commissionPct}% on team deposits
+              {commissionPct}% when team deposits approve
             </span>
             <span className="mt-0.5 block text-[11px] text-white/50">
               Code {inviteCode}

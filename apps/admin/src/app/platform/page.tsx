@@ -238,7 +238,7 @@ export default function SuperPlatformPage() {
                   </Field>
                   <Field
                     label="Team commission %"
-                    hint="Paid on referred members’ deposits."
+                    hint="Credited to the inviter when a referred member deposit is approved."
                   >
                     <Input
                       inputMode="decimal"

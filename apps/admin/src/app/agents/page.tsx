@@ -97,8 +97,7 @@ export default function AgentsPage() {
     return agents.filter(
       (a) =>
         a.name.toLowerCase().includes(q) ||
-        a.username.toLowerCase().includes(q) ||
-        a.invite_code.toLowerCase().includes(q),
+        a.username.toLowerCase().includes(q),
     );
   }, [agents, query]);
 
@@ -279,7 +278,7 @@ export default function AgentsPage() {
 
                 <div className="mt-auto flex items-center justify-between pt-4">
                   <p className="text-[11px] text-ink-faint">
-                    {agent.invite_code} · {formatWhen(agent.created_at)}
+                    @{agent.username} · {formatWhen(agent.created_at)}
                   </p>
                   <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-accent opacity-80 group-hover:opacity-100">
                     Open <ChevronRight size={13} />

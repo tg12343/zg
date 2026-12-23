@@ -11,10 +11,17 @@ import { useAppStore } from "@/lib/store";
 import { Check, Copy, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
+type TeamMember = {
+  id: string;
+  name: string;
+  phone: string;
+};
+
 type HomeSummary = {
   inviteCode: string;
   team: {
     members: number;
+    memberList?: TeamMember[];
     depositedUsdt: number;
     earnedUsdt: number;
     commissionPercent: number;
@@ -71,13 +78,21 @@ function TeamInner() {
 
   const inviteCode = summary?.inviteCode || user.inviteCode;
   const commissionPct = summary?.team.commissionPercent ?? 3;
-  const team = users.filter(
-    (member) =>
-      member.referredBy?.toUpperCase() === inviteCode.toUpperCase(),
-  );
+  const team =
+    summary?.team.memberList ??
+    users
+      .filter(
+        (member) =>
+          member.referredBy?.toUpperCase() === inviteCode.toUpperCase(),
+      )
+      .map((member) => ({
+        id: member.id,
+        name: member.name,
+        phone: member.phone,
+      }));
   const members = summary?.team.members ?? team.length;
   const deposited = summary?.team.depositedUsdt ?? 0;
-  const estimate = summary?.team.earnedUsdt ?? 0;
+  const earned = summary?.team.earnedUsdt ?? 0;
   const link = wwwHref(
     `/auth?tab=register&invite=${encodeURIComponent(inviteCode)}`,
   );
@@ -97,8 +112,8 @@ function TeamInner() {
     <UserShell title="Team">
       <div className="space-y-4">
         <p className="text-[13px] leading-relaxed text-ink-soft">
-          Friends who register with your code join this team. Commission is{" "}
-          {commissionPct}% of their USDT deposits.
+          Friends who register with your code join this team. You earn{" "}
+          {commissionPct}% when their USDT deposit is approved.
         </p>
 
         <section className="rounded-2xl border border-line bg-bg-elevated p-4">
@@ -135,11 +150,10 @@ function TeamInner() {
             value={`${commissionPct}%`}
             tone="accent"
           />
-          <StatPill label="Estimate" value={formatUsdt(estimate)} />
+          <StatPill label="Earned" value={formatUsdt(earned)} />
         </div>
         <p className="-mt-2 text-[12px] text-ink-faint">
-          Estimate from team USDT deposits that are not rejected (
-          {formatUsdt(deposited)} volume).
+          Credited from approved team deposits ({formatUsdt(deposited)} volume).
         </p>
 
         <section className="rounded-2xl border border-line bg-bg-elevated p-4">
@@ -147,12 +161,7 @@ function TeamInner() {
             <p className="text-[11px] font-medium text-ink-faint">Members</p>
             <p className="text-[12px] font-semibold text-ink-soft">{members}</p>
           </div>
-          {team.length === 0 && members > 0 ? (
-            <p className="mt-4 text-[12px] text-ink-soft">
-              {members} member{members === 1 ? "" : "s"} on this team. Names
-              appear after the next sync.
-            </p>
-          ) : team.length === 0 ? (
+          {team.length === 0 ? (
             <div className="mt-4 flex flex-col items-center py-6 text-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                 <Users size={20} />

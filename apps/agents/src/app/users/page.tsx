@@ -60,7 +60,6 @@ export default function UsersPage() {
           if (digits && user.phone.includes(digits)) return true;
           return (
             user.name.toLowerCase().includes(q) ||
-            user.inviteCode.toLowerCase().includes(q) ||
             (user.email || "").toLowerCase().includes(q)
           );
         }),

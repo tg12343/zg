@@ -154,7 +154,7 @@ export async function GET(req: Request) {
   const { data: team } = await db
     .from("users")
     .select(userCols)
-    .eq("referred_by", me.invite_code)
+    .ilike("referred_by", String(me.invite_code || ""))
     .limit(100);
 
   const mapped = [

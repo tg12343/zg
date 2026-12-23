@@ -451,7 +451,7 @@ function AuthInner() {
                 <AuthInput
                   value={invite}
                   onChange={(v) => setInvite(v.trim().toUpperCase())}
-                  placeholder="Invite code (optional)"
+                  placeholder="Member invite code (optional)"
                   autoComplete="off"
                 />
                 {invite ? (
