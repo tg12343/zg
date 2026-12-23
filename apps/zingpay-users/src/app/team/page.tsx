@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { StatPill } from "@/components/ui/Card";
 import { apiGet } from "@/lib/api/client";
 import { copyText, formatUsdt, maskPhone } from "@/lib/format";
-import { wwwHref } from "@/lib/portals";
+import { portalHref } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
 import { Check, Copy, Users } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -93,8 +93,10 @@ function TeamInner() {
   const members = summary?.team.members ?? team.length;
   const deposited = summary?.team.depositedUsdt ?? 0;
   const earned = summary?.team.earnedUsdt ?? 0;
-  const link = wwwHref(
+  const link = portalHref(
+    "app",
     `/auth?tab=register&invite=${encodeURIComponent(inviteCode)}`,
+    { absolute: true },
   );
 
   const onCopy = async (kind: "code" | "link") => {

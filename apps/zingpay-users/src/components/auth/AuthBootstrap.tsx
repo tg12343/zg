@@ -79,6 +79,41 @@ function toUser(me: MeResponse): User {
   };
 }
 
+function parseHopSession(raw: string): {
+  userId: string;
+  phone: string;
+  role: Role;
+  token?: string;
+} | null {
+  const candidates = [raw];
+  try {
+    candidates.push(decodeURIComponent(raw));
+  } catch {
+    /* already decoded */
+  }
+  for (const candidate of candidates) {
+    try {
+      const parsed = JSON.parse(candidate) as {
+        userId?: string;
+        phone?: string;
+        role?: Role;
+        token?: string;
+      };
+      if (parsed?.userId && parsed?.role) {
+        return {
+          userId: parsed.userId,
+          phone: parsed.phone || "",
+          role: parsed.role,
+          token: parsed.token,
+        };
+      }
+    } catch {
+      /* try the next encoding */
+    }
+  }
+  return null;
+}
+
 function clearWrongPortalSession() {
   clearDurableSession();
   clearClientSessionToken();
@@ -112,12 +147,7 @@ export function AuthBootstrap() {
         const raw = url.searchParams.get("x_session");
         if (raw) {
           try {
-            const parsed = JSON.parse(decodeURIComponent(raw)) as {
-              userId: string;
-              phone: string;
-              role: Role;
-              token?: string;
-            };
+            const parsed = parseHopSession(raw);
             if (parsed?.userId && parsed?.role) {
               if (!roleAllowedOnHost(host, parsed.role)) {
                 clearWrongPortalSession();

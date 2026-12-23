@@ -474,8 +474,8 @@ export const useAppStore = create<AppState>()(
       name: "zingpay-store-v1",
       version: 6,
       onRehydrateStorage: () => () => {
-        // Unlock gated UIs as soon as localStorage hydrate finishes
-        useAppStore.getState().setAuthReady(true);
+        // AuthBootstrap sets authReady after cookie / hop restore.
+        // Unlocking here redirected a fresh app-origin login back to /auth.
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       migrate: (persisted): any => {

@@ -8,6 +8,72 @@
       "has": [{ "type": "host", "value": "app.zingpay.pro" }],
       "destination": "/home",
       "permanent": false
+    },
+    {
+      "source": "/auth",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/auth",
+      "permanent": false
+    },
+    {
+      "source": "/home",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/home",
+      "permanent": false
+    },
+    {
+      "source": "/deposit",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/deposit",
+      "permanent": false
+    },
+    {
+      "source": "/deposit/:path*",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/deposit/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/sell",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/sell",
+      "permanent": false
+    },
+    {
+      "source": "/sell/:path*",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/sell/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/team",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/team",
+      "permanent": false
+    },
+    {
+      "source": "/profile",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/profile",
+      "permanent": false
+    },
+    {
+      "source": "/profile/:path*",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/profile/:path*",
+      "permanent": false
+    },
+    {
+      "source": "/inbox",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/inbox",
+      "permanent": false
+    },
+    {
+      "source": "/contest",
+      "has": [{ "type": "host", "value": "zingpay.pro" }],
+      "destination": "https://app.zingpay.pro/contest",
+      "permanent": false
     }
   ],
   "rewrites": [

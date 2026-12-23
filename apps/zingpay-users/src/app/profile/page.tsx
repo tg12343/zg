@@ -4,11 +4,11 @@ import { RequireAuth } from "@/components/auth/RequireAuth";
 import { UserShell } from "@/components/user/UserShell";
 import { Button } from "@/components/ui/Button";
 import { StatPill } from "@/components/ui/Card";
-import { apiGet } from "@/lib/api/client";
+import { apiGet, apiPost } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatUsdt, prettyPhone } from "@/lib/format";
 import { methodSummary } from "@/lib/payments";
-import { portalHref, wwwHref } from "@/lib/portals";
+import { portalHref } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
 import {
   ChevronRight,
@@ -279,7 +279,13 @@ function ProfileInner() {
           className="h-12 w-full text-[14px]"
           onClick={() => {
             logout();
-            window.location.href = wwwHref("/auth");
+            void apiPost("/api/auth/logout")
+              .catch(() => {})
+              .finally(() => {
+                window.location.href = portalHref("app", "/auth", {
+                  absolute: true,
+                });
+              });
           }}
         >
           <LogOut size={16} /> Log out

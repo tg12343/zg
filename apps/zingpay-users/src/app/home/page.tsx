@@ -10,7 +10,7 @@ import { UserShell } from "@/components/user/UserShell";
 import { apiGet } from "@/lib/api/client";
 import { BRAND } from "@/lib/brand";
 import { formatInr, formatUsdt, formatWhen } from "@/lib/format";
-import { portalHref, wwwHref } from "@/lib/portals";
+import { portalHref } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
 import {
   ArrowRight,
@@ -153,7 +153,7 @@ function HomeInner() {
         title={BRAND.name}
         right={
           <a
-            href={wwwHref("/auth")}
+            href={portalHref("app", "/auth", { absolute: true })}
             className="ios-press inline-flex h-9 items-center gap-1.5 rounded-full bg-navy px-3.5 text-[12px] font-semibold text-white"
           >
             <LogIn size={14} /> Login

@@ -7,18 +7,20 @@ import {
 } from "@/lib/auth/client-token";
 import {
   clearDurableSession,
+  readDurableSession,
+  readStoredSessionToken,
   saveDurableSession,
 } from "@/lib/auth/durable-session";
 import { BRAND } from "@/lib/brand";
 import {
   portalsUseSubdomains,
+  portalOrigin,
   roleHomeOrigin,
   roleHomePath,
 } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
 import type { Role, User } from "@/lib/types";
 import { Eye, EyeOff } from "lucide-react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 
@@ -122,6 +124,17 @@ function AuthInner() {
     const code = (params.get("invite") ?? "").trim().toUpperCase();
     if (code) setInvite(code);
   }, [params]);
+
+  useEffect(() => {
+    const durable = readDurableSession();
+    if (!durable || durable.role !== "user") return;
+    if (params.get("tab") === "register" || params.get("invite")) return;
+    goAfterAuth(durable.role, durable, {
+      sessionToken: readStoredSessionToken() || undefined,
+    });
+    // Hop an existing member session onto the app origin.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const switchTab = (next: "signin" | "register" | "forgot") => {
     setTab(next);
@@ -596,9 +609,12 @@ function AuthInner() {
         </div>
 
         <p className="mt-8 text-center text-[12px] text-ink-faint">
-          <Link href="/" className="font-medium text-ink-soft hover:text-ink">
+          <a
+            href={`${portalOrigin("www")}/`}
+            className="font-medium text-ink-soft hover:text-ink"
+          >
             ← Back to {BRAND.name}
-          </Link>
+          </a>
         </p>
       </div>
     </div>

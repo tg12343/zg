@@ -1,7 +1,7 @@
 "use client";
 
 import { apiGet } from "@/lib/api/client";
-import { portalHref, roleHomeOrigin, wwwHref } from "@/lib/portals";
+import { portalHref, roleHomeOrigin } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
 import type { Role } from "@/lib/types";
 import { usePathname } from "next/navigation";
@@ -28,25 +28,15 @@ export function RequireAuth({
   const pathname = usePathname();
 
   useEffect(() => {
-    // Don't wait forever — AuthBootstrap sets authReady; fail open after tick
-    if (!authReady && !session) {
-      const t = window.setTimeout(() => {
-        if (!useAppStore.getState().session) {
-          const wantsAgent =
-            roles?.includes("agent") && !roles?.includes("user");
-          window.location.href = wantsAgent
-            ? portalHref("agent", "/", { absolute: true })
-            : wwwHref("/auth");
-        }
-      }, 600);
-      return () => window.clearTimeout(t);
-    }
+    // AuthBootstrap restores the cookie / hop token first. Redirecting earlier
+    // sent a successful login back to an empty form on zingpay.pro/auth.
+    if (!authReady) return;
 
     if (!session) {
       const wantsAgent = roles?.includes("agent") && !roles?.includes("user");
       window.location.href = wantsAgent
         ? portalHref("agent", "/", { absolute: true })
-        : wwwHref("/auth");
+        : portalHref("app", "/auth", { absolute: true });
       return;
     }
     if (roles && !roles.includes(session.role)) {

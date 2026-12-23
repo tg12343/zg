@@ -44,8 +44,12 @@ const STEPS = [
 
 export default function LandingPage() {
   const session = useAppStore((s) => s.session);
+  const signInHref = portalHref("app", "/auth", { absolute: true });
+  const registerHref = portalHref("app", "/auth?tab=register", {
+    absolute: true,
+  });
   const openHref = !session
-    ? "/auth"
+    ? signInHref
     : session.role === "superadmin"
       ? portalHref("admin", "/", { absolute: true })
       : session.role === "agent"
@@ -78,7 +82,7 @@ export default function LandingPage() {
             </div>
             <div className="flex items-center gap-2">
               <a
-                href="/auth"
+                href={signInHref}
                 className="hidden rounded-full border border-white/15 px-4 py-2 text-[13px] font-semibold text-white/80 transition hover:border-white/30 hover:text-white sm:inline"
               >
                 Sign in
@@ -112,13 +116,13 @@ export default function LandingPage() {
                   variant="secondary"
                   className="h-12 px-7 text-[14px] shadow-[0_0_40px_-10px_rgba(0,180,160,0.65)]"
                   onClick={() => {
-                    window.location.assign("/auth?tab=register");
+                    window.location.assign(registerHref);
                   }}
                 >
                   Create account <ArrowRight size={16} />
                 </Button>
                 <a
-                  href="/auth"
+                  href={signInHref}
                   className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-6 text-[14px] font-semibold text-white transition hover:bg-white/5"
                 >
                   Sign in
@@ -258,7 +262,7 @@ export default function LandingPage() {
           <Button
             className="mt-8 h-12 bg-accent px-8 text-[14px] text-navy hover:bg-accent/90"
             onClick={() => {
-              window.location.assign("/auth?tab=register");
+              window.location.assign(registerHref);
             }}
           >
             Start with email OTP <ArrowRight size={16} />
