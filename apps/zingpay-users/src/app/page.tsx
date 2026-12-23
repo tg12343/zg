@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/Button";
 import { BRAND } from "@/lib/brand";
-import { portalHref, portalOrigin } from "@/lib/portals";
+import { portalHref } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
 import {
   ArrowDownToLine,
@@ -11,7 +11,6 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { useSyncExternalStore } from "react";
 
 const FEATURES = [
   {
@@ -43,43 +42,15 @@ const STEPS = [
   "Sell to INR or invite your team for commission.",
 ];
 
-function subscribeNoop() {
-  return () => {};
-}
-
-const EMPTY_HOSTS = { www: "", app: "", agent: "", admin: "" };
-let cachedHosts: typeof EMPTY_HOSTS | null = null;
-
-function getClientHosts() {
-  if (!cachedHosts) {
-    cachedHosts = {
-      www: portalOrigin("www"),
-      app: portalOrigin("app"),
-      agent: portalOrigin("agent"),
-      admin: portalOrigin("admin"),
-    };
-  }
-  return cachedHosts;
-}
-
-function getServerHosts() {
-  return EMPTY_HOSTS;
-}
-
 export default function LandingPage() {
   const session = useAppStore((s) => s.session);
-  const hosts = useSyncExternalStore(
-    subscribeNoop,
-    getClientHosts,
-    getServerHosts,
-  );
   const openHref = !session
     ? "/auth"
     : session.role === "superadmin"
       ? portalHref("admin", "/", { absolute: true })
       : session.role === "agent"
         ? portalHref("agent", "/", { absolute: true })
-        : "/home";
+        : portalHref("app", "/home", { absolute: true });
 
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-bg">
@@ -309,14 +280,6 @@ export default function LandingPage() {
               <p className="mt-0.5">{BRAND.tagline}</p>
             </div>
           </div>
-          {hosts.www ? (
-            <div className="space-y-1 md:text-right">
-              <p>WWW {hosts.www}</p>
-              <p>App {hosts.app}</p>
-              <p>Agent {hosts.agent}</p>
-              <p>Admin {hosts.admin}</p>
-            </div>
-          ) : null}
         </footer>
       </div>
     </div>

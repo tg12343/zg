@@ -22,6 +22,7 @@ const display = Syne({
 export const metadata: Metadata = {
   title: "ZingPay Agent",
   description: "Agent desk — manage assigned users.",
+  robots: { index: false, follow: false },
   icons: {
     icon: [{ url: "/brand/zingpay-z.svg", type: "image/svg+xml" }],
   },

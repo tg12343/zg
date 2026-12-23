@@ -2,6 +2,14 @@
   "framework": "nextjs",
   "installCommand": "cd ../.. && npm install",
   "buildCommand": "cd ../.. && npm run build -w @zingpay/shared && npm run build -w @zingpay/users",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "app.zingpay.pro" }],
+      "destination": "/home",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/:path*",

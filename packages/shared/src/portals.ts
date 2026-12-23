@@ -71,7 +71,7 @@ export function wwwHref(path: string = "/") {
   if (typeof window !== "undefined") {
     const here = window.location.origin.replace(/\/$/, "");
     const target = portalOrigin("www");
-    if (here === target || here === portalOrigin("app")) return clean;
+    if (here === target) return clean;
   }
   const origin = portalOrigin("www");
   return clean === "/" ? `${origin}/` : `${origin}${clean}`;
