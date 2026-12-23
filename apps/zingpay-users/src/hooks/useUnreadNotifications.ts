@@ -17,13 +17,18 @@ export type NotifThread = {
 export function useUnreadNotifications(enabled = true) {
   const [unread, setUnread] = useState(0);
   const [threads, setThreads] = useState<NotifThread[]>([]);
+  const [error, setError] = useState("");
 
   const refresh = useCallback(async () => {
     if (!enabled) return;
     const res = await apiGet<{ unread: number; threads: NotifThread[] }>(
       "/api/notifications",
     );
-    if (!res.ok) return;
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setError("");
     setUnread(res.data.unread);
     setThreads(res.data.threads);
   }, [enabled]);
@@ -40,5 +45,5 @@ export function useUnreadNotifications(enabled = true) {
     };
   }, [enabled, refresh]);
 
-  return { unread, threads, refresh };
+  return { unread, threads, refresh, error };
 }

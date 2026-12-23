@@ -138,6 +138,10 @@ function DepositInner() {
     setError("");
     setDone("");
     setDoneId("");
+    if (wallet.isTemp) {
+      setError("Desk wallet is not configured. Contact support before sending USDT.");
+      return;
+    }
     const value = Number(amount);
     if (!Number.isFinite(value) || value <= 0) {
       setError("Enter a valid USDT amount.");
@@ -220,34 +224,48 @@ function DepositInner() {
         </div>
 
         <section className="rounded-2xl border border-line bg-bg-elevated p-4">
-          <p className="text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
-            {network} wallet
-          </p>
-          <div className="mx-auto mt-3 w-fit rounded-2xl border border-line bg-white p-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={wallet.qr}
-              alt={`${network} deposit QR`}
-              width={220}
-              height={220}
-              className="h-44 w-44 rounded-xl object-contain"
-            />
-          </div>
-          <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
-            Wallet address
-          </p>
-          <p className="mt-1 break-all font-mono text-[12px] leading-relaxed text-ink select-all">
-            {wallet.address}
-          </p>
-          <Button
-            type="button"
-            variant="soft"
-            className="mt-3 w-full"
-            onClick={onCopy}
-          >
-            {copied ? <Check size={15} /> : <Copy size={15} />}
-            {copied ? "Copied" : "Copy address"}
-          </Button>
+          {wallet.isTemp ? (
+            <div className="py-4 text-center">
+              <p className="text-[14px] font-semibold text-ink">
+                Desk wallet not ready
+              </p>
+              <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
+                The {network} address is not configured yet. Contact support
+                before sending USDT.
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                {network} wallet
+              </p>
+              <div className="mx-auto mt-3 w-fit rounded-2xl border border-line bg-white p-3">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={wallet.qr}
+                  alt={`${network} deposit QR`}
+                  width={220}
+                  height={220}
+                  className="h-44 w-44 rounded-xl object-contain"
+                />
+              </div>
+              <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
+                Wallet address
+              </p>
+              <p className="mt-1 break-all font-mono text-[12px] leading-relaxed text-ink select-all">
+                {wallet.address}
+              </p>
+              <Button
+                type="button"
+                variant="soft"
+                className="mt-3 w-full"
+                onClick={onCopy}
+              >
+                {copied ? <Check size={15} /> : <Copy size={15} />}
+                {copied ? "Copied" : "Copy address"}
+              </Button>
+            </>
+          )}
         </section>
 
         <form
@@ -293,7 +311,6 @@ function DepositInner() {
               ref={fileRef}
               type="file"
               accept="image/*"
-              capture="environment"
               className="sr-only"
               onChange={(e) => onPickScreenshot(e.target.files?.[0] ?? null)}
             />
@@ -362,7 +379,7 @@ function DepositInner() {
           ) : null}
           <Button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || wallet.isTemp}
             className="h-12 w-full text-[14px]"
           >
             {submitting ? "Saving…" : "Save deposit"}

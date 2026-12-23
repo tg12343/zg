@@ -33,8 +33,14 @@ const nav = [
 ] as const;
 
 export function formatWhen(iso: string) {
-  const [date, time = ""] = iso.split("T");
-  return time ? `${date} ${time.slice(0, 5)}` : iso;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 export function actorName(users: User[], row: AuditLog) {
@@ -67,7 +73,7 @@ export function SuperShell({ children }: { children: ReactNode }) {
     <div className="relative min-h-screen mesh-soft">
       <div className="relative z-10 mx-auto w-full max-w-lg px-3.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] md:max-w-3xl md:px-5">
         <header className="sticky top-0 z-30 -mx-3.5 border-b border-line/80 bg-bg-elevated/90 backdrop-blur-xl md:-mx-5">
-          <div className="flex h-[52px] items-center justify-between gap-2 px-3.5 pt-[max(0px,env(safe-area-inset-top))] md:px-5">
+          <div className="flex min-h-[52px] items-center justify-between gap-2 px-3.5 pt-[max(0.35rem,env(safe-area-inset-top))] pb-1.5 md:px-5">
             <Link
               href={portalHref("admin", "/")}
               className="flex min-w-0 items-center gap-2"

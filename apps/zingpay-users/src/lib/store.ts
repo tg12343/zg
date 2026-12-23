@@ -35,23 +35,8 @@ const defaultSettings: PlatformSettings = {
   bep20QrUrl: "",
   supportTelegram: "",
   supportWhatsapp: "",
-  apkUrl: "/zingpay.apk",
+  apkUrl: "",
   inrPresetAmounts: [1000, 2000, 5000, 10000, 25000],
-};
-
-/** Local demo agent — username/password on agent home when Supabase is empty. */
-const demoAgent: User = {
-  id: "ag_demo01",
-  phone: "",
-  username: "agent01",
-  password: "Agent@123",
-  name: "Demo Agent",
-  role: "agent",
-  inviteCode: "AG1001",
-  balanceUsdt: 0,
-  balanceInr: 0,
-  status: "active",
-  createdAt: "2026-01-01T00:00:00.000Z",
 };
 
 interface Session {
@@ -124,7 +109,7 @@ interface AppState {
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      users: [demoAgent],
+      users: [],
       deposits: [],
       inrDeposits: [],
       sellOrders: [],
@@ -506,6 +491,9 @@ export const useAppStore = create<AppState>()(
             teamCommissionPercent: 3,
             minUsdtDeposit: 20,
           };
+          if (state.settings.apkUrl === "/zingpay.apk") {
+            state.settings.apkUrl = "";
+          }
         }
         return {
           session: state.session ?? null,

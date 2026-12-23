@@ -25,6 +25,11 @@ function allowedOrigins(): string[] {
     "https://zingpay-users.vercel.app",
     "https://zingpay-agent.vercel.app",
     "https://zingpay-admin.vercel.app",
+    "https://zingpay.pro",
+    "https://www.zingpay.pro",
+    "https://app.zingpay.pro",
+    "https://agent.zingpay.pro",
+    "https://admin.zingpay.pro",
   ]) {
     if (!out.includes(d)) out.push(d);
   }

@@ -72,7 +72,7 @@ export default function SuperAuditPage() {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <PageIntro
           title="Audit"
-          lede="Live trail from Supabase — deposits, sells, ads, agents, settings."
+          lede="Deposits, sells, ads, agents, and settings."
         />
         <button
           type="button"
@@ -114,7 +114,7 @@ export default function SuperAuditPage() {
         </div>
         {loading ? (
           <p className="mt-3 text-[13px] text-ink-soft">Loading…</p>
-        ) : filtered.length === 0 ? (
+        ) : error ? null : filtered.length === 0 ? (
           <p className="mt-3 text-[13px] leading-relaxed text-ink-soft">
             No events in this filter.
           </p>

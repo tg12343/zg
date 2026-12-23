@@ -44,9 +44,7 @@ function SupportInner() {
       updateSettings({
         supportTelegram: nextTelegram,
         supportWhatsapp: nextWhatsapp,
-        ...(res.data.settings.apkUrl
-          ? { apkUrl: String(res.data.settings.apkUrl) }
-          : {}),
+        apkUrl: String(res.data.settings.apkUrl || ""),
       });
     })();
     return () => {
@@ -67,8 +65,8 @@ function SupportInner() {
       <BackLink href={portalHref("app", "/profile")} label="Profile" />
       <div className="space-y-4">
         <p className="text-[13px] leading-relaxed text-ink-soft">
-          Reach the desk on WhatsApp or Telegram. Contact links will be filled
-          in once you provide the numbers / usernames.
+          Reach the desk on WhatsApp or Telegram for deposit, sell, and account
+          help.
         </p>
 
         <a

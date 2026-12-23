@@ -110,7 +110,7 @@ export default function AgentOrdersPage() {
 
       {loading && orders.length === 0 ? (
         <p className="text-[13px] text-ink-soft">Loading…</p>
-      ) : filtered.length === 0 ? (
+      ) : error ? null : filtered.length === 0 ? (
         <div className="rounded-[18px] border border-dashed border-line bg-bg-elevated px-4 py-10 text-center">
           <p className="text-[14px] font-semibold text-ink">No orders here</p>
           <p className="mt-1 text-[12px] text-ink-soft">

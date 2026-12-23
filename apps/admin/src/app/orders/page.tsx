@@ -97,7 +97,7 @@ export default function AdminOrdersPage() {
 
       {loading ? (
         <p className="text-[13px] text-ink-soft">Loading…</p>
-      ) : orders.length === 0 ? (
+      ) : error ? null : orders.length === 0 ? (
         <div className="rounded-[14px] border border-dashed border-line bg-bg-elevated px-4 py-10 text-center text-[13px] text-ink-soft">
           No orders in this filter.
         </div>

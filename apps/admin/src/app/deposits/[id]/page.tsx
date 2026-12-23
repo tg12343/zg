@@ -15,7 +15,7 @@ export default function AdminDepositChatPage({
   const backHref = portalHref("admin", "/deposits");
 
   return (
-    <div className="flex h-[calc(100dvh-7.5rem-env(safe-area-inset-top,0px))] flex-col gap-2 sm:h-auto sm:min-h-[70vh]">
+    <div className="flex h-[calc(100dvh-9.25rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex-col gap-2 sm:h-auto sm:min-h-[70vh]">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <Link
           href={backHref}

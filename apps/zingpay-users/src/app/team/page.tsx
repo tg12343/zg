@@ -147,7 +147,12 @@ function TeamInner() {
             <p className="text-[11px] font-medium text-ink-faint">Members</p>
             <p className="text-[12px] font-semibold text-ink-soft">{members}</p>
           </div>
-          {team.length === 0 ? (
+          {team.length === 0 && members > 0 ? (
+            <p className="mt-4 text-[12px] text-ink-soft">
+              {members} member{members === 1 ? "" : "s"} on this team. Names
+              appear after the next sync.
+            </p>
+          ) : team.length === 0 ? (
             <div className="mt-4 flex flex-col items-center py-6 text-center">
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                 <Users size={20} />

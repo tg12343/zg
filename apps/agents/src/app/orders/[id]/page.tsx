@@ -15,7 +15,7 @@ export default function AgentOrderChatPage({
   const backHref = portalHref("agent", "/orders");
 
   return (
-    <div className="flex h-[calc(100dvh-3.25rem-env(safe-area-inset-top,0px))] flex-col gap-2">
+    <div className="flex h-[calc(100dvh-5.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex-col gap-2">
       <div className="flex shrink-0 items-center justify-between gap-2">
         <Link
           href={backHref}

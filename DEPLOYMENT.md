@@ -4,24 +4,24 @@
 
 Same pattern as escrow (`ctpay`) and telegram — no Docker.
 
-Example domains (replace with yours):
+Live domains:
 
 | App | URL | Where |
 |-----|-----|--------|
-| Users | `https://zingpay.com` / `https://app.zingpay.com` | Vercel → `apps/users` |
-| Agents | `https://agent.zingpay.com` | Vercel → `apps/agents` |
-| Admin | `https://admin.zingpay.com` (or a non-obvious subdomain) | Vercel → `apps/admin` |
-| API | `https://api.zingpay.com` | Hostinger VPS → `apps/backend` |
+| Users | `https://zingpay.pro` / `https://app.zingpay.pro` | Vercel → `zingpay-users` (`apps/zingpay-users`) |
+| Agents | `https://agent.zingpay.pro` | Vercel → `zingpay-agent` (`apps/agents`) |
+| Admin | `https://admin.zingpay.pro` | Vercel → `zingpay-admin` (`apps/admin`) |
+| API | VPS `http://200.141.12.38:3020` | Hostinger VPS → `apps/backend` |
 
 ```text
-zingpay.com / app.zingpay.com  → Vercel (apps/users)
-agent.zingpay.com              → Vercel (apps/agents)
-admin.zingpay.com              → Vercel (apps/admin)
-api.zingpay.com                → Hostinger VPS (apps/backend, PM2 + Nginx)
-*.supabase.co                  → Supabase
+zingpay.pro / www / app.zingpay.pro  → Vercel (users)
+agent.zingpay.pro                    → Vercel (agents)
+admin.zingpay.pro                    → Vercel (admin)
+VPS :3020                            → backend API (rewritten from each portal /api)
+*.supabase.co                        → Supabase
 ```
 
-Browsers talk to Vercel. Frontends call the API with `NEXT_PUBLIC_API_URL`. Supabase secret + session signing stay **only on the VPS**.
+Browsers talk to Vercel. Each frontend rewrites `/api` to the VPS, so `NEXT_PUBLIC_API_URL` is the portal’s own origin. Supabase secret + session signing stay **only on the VPS**. `api.zingpay.pro` is optional and only needed if you later expose the API on its own HTTPS host.
 
 ---
 
@@ -35,14 +35,18 @@ Browsers talk to Vercel. Frontends call the API with `NEXT_PUBLIC_API_URL`. Supa
 
 ## 2 — DNS (Hostinger)
 
+Keep Hostinger nameservers. Replace the parking records (`@` / `www` currently point at Hostinger park IP `2.57.91.91`):
+
 | Type | Name | Value | Purpose |
 |------|------|--------|---------|
-| A / CNAME | `@` / `www` / `app` | Vercel | Users |
-| CNAME | `agent` | Vercel | Agents |
-| CNAME | `admin` | Vercel | Admin |
-| **A** | `api` | **VPS IP only** | Backend |
+| A | `@` | `216.198.79.1` | Users apex |
+| A | `@` | `64.29.17.1` | Users apex |
+| CNAME | `www` | `c5b340a723a9727e.vercel-dns-017.com` | Redirect to apex |
+| CNAME | `app` | `c5b340a723a9727e.vercel-dns-017.com` | Users alias |
+| CNAME | `agent` | `6aaf7a2bfbf7b8ad.vercel-dns-017.com` | Agents |
+| CNAME | `admin` | `c4b236a548d598b6.vercel-dns-017.com` | Admin |
 
-Only `api` points at the VPS. Do not point `@` or `www` at the VPS.
+Do not point `@` or `www` at the VPS. Leave MX / SPF as they are.
 
 ---
 
@@ -52,8 +56,8 @@ Import the **same GitHub repo** three times:
 
 | Project | Root Directory |
 |---------|----------------|
-| zingpay-users | `apps/users` |
-| zingpay-agents | `apps/agents` |
+| zingpay-users | `apps/zingpay-users` |
+| zingpay-agent | `apps/agents` |
 | zingpay-admin | `apps/admin` |
 
 Each app’s `vercel.json` installs from the monorepo root.
@@ -63,11 +67,11 @@ Each app’s `vercel.json` installs from the monorepo root.
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
-NEXT_PUBLIC_WWW_URL=https://zingpay.com
-NEXT_PUBLIC_APP_URL=https://app.zingpay.com
-NEXT_PUBLIC_AGENT_URL=https://agent.zingpay.com
-NEXT_PUBLIC_ADMIN_URL=https://admin.zingpay.com
-NEXT_PUBLIC_API_URL=https://api.zingpay.com
+NEXT_PUBLIC_WWW_URL=https://zingpay.pro
+NEXT_PUBLIC_APP_URL=https://zingpay.pro
+NEXT_PUBLIC_AGENT_URL=https://agent.zingpay.pro
+NEXT_PUBLIC_ADMIN_URL=https://admin.zingpay.pro
+NEXT_PUBLIC_API_URL=https://<this-portal-host>
 ```
 
 Do **not** put `SUPABASE_SECRET_KEY` or `SESSION_SECRET` on Vercel.
@@ -111,13 +115,13 @@ NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 SUPABASE_SECRET_KEY=...
 SESSION_SECRET=...long_random...
 
-COOKIE_DOMAIN=.zingpay.com
-COOKIE_SAMESITE=none
+# Same-origin /api rewrite: leave COOKIE_DOMAIN unset
+# COOKIE_SAMESITE=lax
 
-NEXT_PUBLIC_WWW_URL=https://zingpay.com
-NEXT_PUBLIC_APP_URL=https://app.zingpay.com
-NEXT_PUBLIC_AGENT_URL=https://agent.zingpay.com
-NEXT_PUBLIC_ADMIN_URL=https://admin.zingpay.com
+NEXT_PUBLIC_WWW_URL=https://zingpay.pro
+NEXT_PUBLIC_APP_URL=https://zingpay.pro
+NEXT_PUBLIC_AGENT_URL=https://agent.zingpay.pro
+NEXT_PUBLIC_ADMIN_URL=https://admin.zingpay.pro
 
 OTP_PROVIDER=appwrite_email
 APPWRITE_ENDPOINT=
@@ -148,7 +152,7 @@ pm2 status
 ```nginx
 server {
     listen 80;
-    server_name api.zingpay.com;
+    server_name api.zingpay.pro;
 
     location / {
         proxy_pass http://127.0.0.1:3020;
@@ -164,7 +168,7 @@ server {
 ```bash
 ln -s /etc/nginx/sites-available/zingpay-api /etc/nginx/sites-enabled/
 nginx -t && systemctl reload nginx
-certbot --nginx -d api.zingpay.com
+certbot --nginx -d api.zingpay.pro
 ```
 
 ### 4.6 Updates
@@ -183,8 +187,8 @@ pm2 restart zingpay-api
 
 - [ ] Supabase SQL applied  
 - [ ] GitHub repo pushed  
-- [ ] 3 Vercel projects, Root Directory = `apps/users|agents|admin`  
-- [ ] Frontend env includes `NEXT_PUBLIC_API_URL=https://api.…`  
-- [ ] DNS: only `api` → VPS  
-- [ ] VPS: PM2 `zingpay-api` + Nginx + TLS  
-- [ ] `curl https://api.…/api/health` returns ok  
+- [ ] 3 Vercel projects, Root Directory = `apps/zingpay-users|agents|admin`  
+- [ ] Frontend env points portal URLs at `zingpay.pro`  
+- [ ] DNS: `@` A records + `www`/`app`/`agent`/`admin` CNAMEs to Vercel  
+- [ ] VPS: PM2 `zingpay-api` on `:3020`  
+- [ ] `curl https://zingpay.pro/api/health` returns ok  

@@ -161,7 +161,7 @@ function SetupInner() {
       };
       upsertUser(next);
       hydrateSession({ userId: u.id, phone: u.phone, role: u.role });
-      router.replace("/");
+      router.replace("/home");
     } finally {
       setLoading(false);
     }

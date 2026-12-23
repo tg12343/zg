@@ -1,6 +1,11 @@
 "use client";
 
 import { RequireAuth } from "@/components/auth/RequireAuth";
+import {
+  ContestBanner,
+  ContestPopup,
+  useWeeklyContest,
+} from "@/components/user/PromoContest";
 import { UserShell } from "@/components/user/UserShell";
 import { apiGet } from "@/lib/api/client";
 import { BRAND } from "@/lib/brand";
@@ -65,6 +70,7 @@ function HomeInner() {
   const [recent, setRecent] = useState<HistoryRow[]>([]);
   const [summary, setSummary] = useState<HomeSummary | null>(null);
   const [error, setError] = useState("");
+  const { contest, popupOpen, dismissPopup } = useWeeklyContest();
 
   useEffect(() => {
     let cancelled = false;
@@ -154,7 +160,7 @@ function HomeInner() {
           </a>
         }
       >
-        <p className="text-[13px] text-ink-soft">Account not found.</p>
+        <p className="text-[13px] text-ink-soft">Loading your account…</p>
       </UserShell>
     );
   }
@@ -175,7 +181,11 @@ function HomeInner() {
 
   return (
     <UserShell title={BRAND.name}>
+      {popupOpen && contest ? (
+        <ContestPopup contest={contest} onClose={dismissPopup} />
+      ) : null}
       <div className="space-y-3.5">
+        <ContestBanner contest={contest} />
         {/* Brand poster */}
         <section className="relative overflow-hidden rounded-[18px] bg-navy px-4 py-5 text-white">
           <div
@@ -211,13 +221,13 @@ function HomeInner() {
           <div className="relative mt-4 flex flex-wrap gap-2">
             <Link
               href={portalHref("app", "/deposit")}
-              className="ios-press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[12px] font-semibold text-navy"
+              className="ios-press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-4 text-[13px] font-semibold text-navy"
             >
               Deposit <ArrowRight size={13} />
             </Link>
             <Link
               href={portalHref("app", "/sell")}
-              className="ios-press inline-flex min-h-9 items-center rounded-full border border-white/20 px-3.5 text-[12px] font-semibold text-white/90"
+              className="ios-press inline-flex min-h-11 items-center rounded-full border border-white/20 px-4 text-[13px] font-semibold text-white/90"
             >
               Sell P2P
             </Link>
@@ -363,7 +373,7 @@ function HomeInner() {
             <p className="text-[13px] font-semibold text-ink">History</p>
             <Link
               href={portalHref("app", "/profile/order-history")}
-              className="text-[12px] font-semibold text-accent"
+              className="ios-press inline-flex min-h-11 items-center text-[12px] font-semibold text-accent"
             >
               All orders
             </Link>

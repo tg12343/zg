@@ -559,7 +559,7 @@ function SellInner() {
             <p className="text-[12px] font-medium text-danger">{error}</p>
           ) : null}
 
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg-elevated/95 px-4 py-3 backdrop-blur-xl">
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-bg-elevated/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-xl">
             <div className="mx-auto flex w-full max-w-lg items-center gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-[10px] text-ink-faint">Estimated receive</p>

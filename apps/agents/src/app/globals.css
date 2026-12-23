@@ -174,14 +174,10 @@ select:focus-visible,
 
 @media (max-width: 639px) {
   body { font-size: 16px; }
-  input, select, textarea, button { font-size: 16px; }
+  input, select, textarea { font-size: 16px; }
 
   .ios-press { min-height: 44px; }
   .glass-tabbar a { min-height: 48px; }
-
-  main {
-    content-visibility: auto;
-  }
 }
 
 @supports (padding: env(safe-area-inset-bottom)) {

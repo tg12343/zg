@@ -64,11 +64,8 @@ function ProfileInner() {
       ]);
       if (cancelled) return;
       if (settingsRes.ok) {
-        const prevSettings = useAppStore.getState().settings;
         updateSettings({
-          apkUrl: String(
-            settingsRes.data.settings.apkUrl || prevSettings.apkUrl || "",
-          ),
+          apkUrl: String(settingsRes.data.settings.apkUrl || ""),
           supportTelegram: String(
             settingsRes.data.settings.supportTelegram || "",
           ),
@@ -118,7 +115,7 @@ function ProfileInner() {
     );
   }
 
-  const initial = (user.name.trim()[0] || "D").toUpperCase();
+  const initial = (user.name.trim()[0] || "Z").toUpperCase();
   const paymentHint = user.paymentMethods?.length
     ? methodSummary(user.paymentMethods[0])
     : user.bank
@@ -197,16 +194,18 @@ function ProfileInner() {
           <StatPill label="Invite code" value={user.inviteCode} />
         </div>
 
-        <Button
-          type="button"
-          variant="secondary"
-          className="h-12 w-full text-[14px]"
-          onClick={() => {
-            window.location.href = settings.apkUrl;
-          }}
-        >
-          <Download size={16} /> Download APK
-        </Button>
+        {settings.apkUrl ? (
+          <Button
+            type="button"
+            variant="secondary"
+            className="h-12 w-full text-[14px]"
+            onClick={() => {
+              window.location.href = settings.apkUrl;
+            }}
+          >
+            <Download size={16} /> Download APK
+          </Button>
+        ) : null}
 
         <div className="rounded-[18px] border border-line bg-bg-elevated px-3 py-1">
           {rows.map((row, index) => {
@@ -347,15 +346,17 @@ function ProfileInner() {
               >
                 Close
               </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  window.location.href = settings.apkUrl;
-                }}
-              >
-                <Download size={15} /> Download
-              </Button>
+              {settings.apkUrl ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    window.location.href = settings.apkUrl;
+                  }}
+                >
+                  <Download size={15} /> Download
+                </Button>
+              ) : null}
             </div>
           </div>
         </div>

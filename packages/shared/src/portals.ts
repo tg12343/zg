@@ -19,6 +19,12 @@ function envUrl(raw: string | undefined) {
 
 /** Absolute API origin. Empty → same-origin `/api` (avoid in split deploy). */
 export function apiOrigin(): string {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return window.location.origin.replace(/\/$/, "");
+    }
+  }
   const fromEnv = envUrl(process.env.NEXT_PUBLIC_API_URL);
   if (fromEnv) return fromEnv;
   // Dev fallback when a shared package didn't get NEXT_PUBLIC_* inlined

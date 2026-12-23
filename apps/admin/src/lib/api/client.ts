@@ -8,6 +8,12 @@ export type ApiResult<T> = ApiOk<T> | ApiErr;
 
 /** Must live in the Next app so NEXT_PUBLIC_* is inlined for the browser. */
 function apiOrigin(): string {
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host !== "localhost" && host !== "127.0.0.1") {
+      return window.location.origin.replace(/\/$/, "");
+    }
+  }
   const raw =
     process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
     (process.env.NODE_ENV !== "production" ? "http://localhost:3020" : "");

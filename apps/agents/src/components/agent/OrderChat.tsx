@@ -175,16 +175,16 @@ export function OrderChat({
             </p>
           ) : null}
           {order.bank.upiId ? (
-            <p className="mt-1 font-mono text-[12px] font-semibold text-ink">
+            <p className="mt-1 break-all font-mono text-[12px] font-semibold text-ink">
               UPI · {order.bank.upiId}
             </p>
           ) : null}
           {order.bank.accountNumber ? (
             <>
-              <p className="mt-1 font-mono text-[12px] font-semibold text-ink">
+              <p className="mt-1 break-all font-mono text-[12px] font-semibold text-ink">
                 A/C · {order.bank.accountNumber}
               </p>
-              <p className="mt-0.5 font-mono text-[11px]">
+              <p className="mt-0.5 break-all font-mono text-[11px]">
                 IFSC · {order.bank.ifsc || "—"}
                 {order.bank.bankName ? ` · ${order.bank.bankName}` : ""}
               </p>

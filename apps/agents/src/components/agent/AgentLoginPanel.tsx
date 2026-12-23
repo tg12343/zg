@@ -29,8 +29,6 @@ export function AgentLoginPanel() {
   const [loading, setLoading] = useState(false);
   const hydrateSession = useAppStore((s) => s.hydrateSession);
   const upsertUser = useAppStore((s) => s.upsertUser);
-  const agentLogin = useAppStore((s) => s.agentLogin);
-
   const enterDesk = (
     role: Role,
     session: { userId: string; phone: string; role: Role },
@@ -105,17 +103,6 @@ export function AgentLoginPanel() {
           },
           res.data.sessionToken,
         );
-        return;
-      }
-
-      if (res.code === "SUPABASE_NOT_CONFIGURED") {
-        const local = agentLogin(username, password);
-        if (!local.ok) {
-          setError(local.message);
-          return;
-        }
-        const session = useAppStore.getState().session;
-        if (session) enterDesk(session.role, session);
         return;
       }
 

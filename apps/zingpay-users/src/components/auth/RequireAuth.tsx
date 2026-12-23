@@ -22,6 +22,9 @@ export function RequireAuth({
 }) {
   const session = useAppStore((s) => s.session);
   const authReady = useAppStore((s) => s.authReady);
+  const user = useAppStore(
+    (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
+  );
   const pathname = usePathname();
 
   useEffect(() => {
@@ -72,8 +75,15 @@ export function RequireAuth({
     };
   }, [authReady, session, roles, allowIncomplete, pathname]);
 
-  // Optimistic: if we already have a session in memory, render immediately
+  // Wait for /me so pages do not flash “Account not found” after reload.
   if (session && (!roles || roles.includes(session.role))) {
+    if (!user && !authReady) {
+      return (
+        <div className="flex min-h-screen items-center justify-center text-sm text-ink-soft">
+          Loading…
+        </div>
+      );
+    }
     return <>{children}</>;
   }
 

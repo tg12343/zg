@@ -204,16 +204,22 @@ export default function AgentsPage() {
 
       {loading ? (
         <p className="text-[13px] text-ink-soft">Loading…</p>
-      ) : filtered.length === 0 ? (
+      ) : error ? null : filtered.length === 0 ? (
         <div className="rounded-[16px] border border-dashed border-line bg-bg-elevated px-4 py-12 text-center">
-          <p className="text-[14px] font-semibold text-ink">No agents yet</p>
-          <p className="mt-1 text-[12px] text-ink-soft">
-            Create a desk login to publish ads and take sell orders.
+          <p className="text-[14px] font-semibold text-ink">
+            {agents.length === 0 ? "No agents yet" : "No matching agents"}
           </p>
-          <Button type="button" size="sm" className="mt-4" onClick={openCreate}>
-            <Plus size={13} />
-            Create agent
-          </Button>
+          <p className="mt-1 text-[12px] text-ink-soft">
+            {agents.length === 0
+              ? "Create a desk login to publish ads and take sell orders."
+              : "Try a different name or username."}
+          </p>
+          {agents.length === 0 ? (
+            <Button type="button" size="sm" className="mt-4" onClick={openCreate}>
+              <Plus size={13} />
+              Create agent
+            </Button>
+          ) : null}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">

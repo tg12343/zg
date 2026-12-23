@@ -92,8 +92,7 @@ export function AuthBootstrap() {
       useAppStore.getState().setAuthReady(true);
     };
 
-    const safety = window.setTimeout(setReady, 1200);
-    const early = window.setTimeout(setReady, 50);
+    const safety = window.setTimeout(setReady, 9000);
 
     (async () => {
       try {
@@ -226,7 +225,6 @@ export function AuthBootstrap() {
         }
       } finally {
         window.clearTimeout(safety);
-        window.clearTimeout(early);
         setReady();
       }
     })();
@@ -234,7 +232,6 @@ export function AuthBootstrap() {
     return () => {
       alive = false;
       window.clearTimeout(safety);
-      window.clearTimeout(early);
     };
   }, []);
 

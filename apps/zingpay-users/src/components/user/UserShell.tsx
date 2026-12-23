@@ -47,7 +47,9 @@ export function UserShell({
   );
   const { unread } = useUnreadNotifications(Boolean(session));
   const profileHref = portalHref("app", "/profile");
-  const profileActive = matchPortalPath(pathname, "app", "/profile");
+  const profileActive =
+    matchPortalPath(pathname, "app", "/profile") &&
+    !matchPortalPath(pathname, "app", "/profile/order-history");
   const initial = (user?.name?.trim()?.[0] || "Z").toUpperCase();
 
   return (
@@ -58,7 +60,7 @@ export function UserShell({
       )}
     >
       <header className="sticky top-0 z-30 border-b border-line/80 bg-bg-elevated/90 backdrop-blur-xl">
-        <div className="flex h-[52px] items-center justify-between gap-2 px-3.5 pt-[max(0px,env(safe-area-inset-top))] md:px-5">
+        <div className="flex min-h-[52px] items-center justify-between gap-2 px-3.5 pt-[max(0.35rem,env(safe-area-inset-top))] pb-1.5 md:px-5">
           <div className="flex min-w-0 items-center gap-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img

@@ -224,7 +224,7 @@ export default function AgentDashboardPage() {
             <p className="mt-1 text-[11px] text-ink-soft">1 USDT · {todayLabel}</p>
           </div>
           <p className="font-display text-[1.65rem] font-semibold tabular-nums leading-none tracking-tight text-ink">
-            {formatInr(summary?.rate ?? 0)}
+            {summary?.rate ? formatInr(summary.rate) : "—"}
           </p>
         </section>
 

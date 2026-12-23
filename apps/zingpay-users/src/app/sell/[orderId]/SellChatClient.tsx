@@ -31,7 +31,7 @@ export function SellChatClient({
           </Link>
         }
       >
-        <div className="flex h-[calc(100dvh-3.5rem-env(safe-area-inset-top,0px))] flex-col gap-2">
+        <div className="flex h-[calc(100dvh-7.75rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] flex-col gap-2">
           <Link
             href={backHref}
             className="ios-press inline-flex min-h-8 shrink-0 items-center gap-0.5 text-[12px] font-semibold text-ink-soft"

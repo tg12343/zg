@@ -106,7 +106,7 @@ export default function SuperAdminOverviewPage() {
     <div className="rise space-y-5">
       <PageIntro
         title="Overview"
-        lede="Live ops from Supabase — deposits, P2P sells, agents, and platform rate."
+        lede="Live ops — deposits, P2P sells, agents, and platform rate."
       />
 
       {error ? (

@@ -163,6 +163,13 @@ export default function SuperPlatformPage() {
 
       {loading ? (
         <p className="text-[13px] text-ink-soft">Loading…</p>
+      ) : error && !settings ? (
+        <div className="rounded-[14px] border border-line bg-bg-elevated px-4 py-6">
+          <p className="text-[13px] font-medium text-danger">{error}</p>
+          <Button type="button" className="mt-3" onClick={() => void load()}>
+            Retry
+          </Button>
+        </div>
       ) : (
         <>
           <section className="grid grid-cols-3 gap-2.5">

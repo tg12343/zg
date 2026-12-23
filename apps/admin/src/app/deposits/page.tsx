@@ -160,7 +160,7 @@ export default function AdminDepositsPage() {
 
       {loading ? (
         <p className="text-[12px] text-ink-soft">Loading…</p>
-      ) : rows.length === 0 ? (
+      ) : error ? null : rows.length === 0 ? (
         <div className="rounded-[14px] border border-dashed border-line bg-bg-elevated px-4 py-8 text-center">
           <Clock3 className="mx-auto text-ink-faint" size={16} />
           <p className="mt-2 text-[13px] font-semibold text-ink">

@@ -16,7 +16,7 @@ export default function UserInboxPage() {
 }
 
 function InboxInner() {
-  const { unread, threads, refresh } = useUnreadNotifications();
+  const { unread, threads, refresh, error } = useUnreadNotifications();
 
   return (
     <UserShell title="Inbox">
@@ -29,13 +29,19 @@ function InboxInner() {
         <button
           type="button"
           onClick={() => void refresh()}
-          className="text-[12px] font-semibold text-accent"
+          className="ios-press inline-flex min-h-11 items-center text-[12px] font-semibold text-accent"
         >
           Refresh
         </button>
       </div>
 
-      {unread === 0 ? (
+      {error ? (
+        <p className="mb-3 rounded-xl bg-danger-soft px-3 py-2 text-[12px] font-medium text-danger">
+          {error}
+        </p>
+      ) : null}
+
+      {error ? null : unread === 0 ? (
         <div className="rounded-[14px] border border-dashed border-line bg-bg-elevated px-4 py-10 text-center">
           <MessageSquare className="mx-auto text-ink-faint" size={18} />
           <p className="mt-2 text-[13px] font-semibold text-ink">Inbox clear</p>
