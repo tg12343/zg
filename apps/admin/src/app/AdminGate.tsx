@@ -9,8 +9,12 @@ export function AdminGate({ children }: { children: ReactNode }) {
   const session = useAppStore((s) => s.session);
   const authReady = useAppStore((s) => s.authReady);
 
-  if (!authReady && !session) {
-    return <AdminLoginPanel />;
+  if (!authReady) {
+    return (
+      <div className="flex min-h-full items-center justify-center bg-bg px-4">
+        <p className="text-[13px] text-ink-soft">Loading desk…</p>
+      </div>
+    );
   }
 
   if (!session || session.role !== "superadmin") {

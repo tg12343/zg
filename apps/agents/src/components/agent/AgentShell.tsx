@@ -79,8 +79,9 @@ export function AgentShell({ children }: { children: ReactNode }) {
               aria-label="Log out"
               className="ios-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink-soft"
               onClick={() => {
-                logout();
-                window.location.href = homeHref;
+                void logout().finally(() => {
+                  window.location.href = homeHref;
+                });
               }}
             >
               <LogOut size={15} />

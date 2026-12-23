@@ -13,8 +13,12 @@ export function AgentAuthGate({ children }: { children: ReactNode }) {
     session &&
     (session.role === "agent" || session.role === "superadmin");
 
-  if (!authReady && !session) {
-    return <AgentLoginPanel />;
+  if (!authReady) {
+    return (
+      <div className="flex min-h-full items-center justify-center bg-bg px-4">
+        <p className="text-[13px] text-ink-soft">Loading desk…</p>
+      </div>
+    );
   }
 
   if (!ok) return <AgentLoginPanel />;
