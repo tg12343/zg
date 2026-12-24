@@ -102,7 +102,7 @@ export function SuperShell({ children }: { children: ReactNode }) {
                 size="sm"
                 variant="ghost"
                 aria-label="Log out"
-                className="ios-press h-9 w-9 rounded-full border border-line px-0 text-ink-soft"
+                className="ios-press h-11 w-11 rounded-full border border-line px-0 text-ink-soft"
                 onClick={() => {
                   void logout().finally(() => {
                     window.location.href = portalHref("admin", "/", {
@@ -116,7 +116,7 @@ export function SuperShell({ children }: { children: ReactNode }) {
             </div>
           </div>
 
-          <nav className="flex gap-0.5 overflow-x-auto px-2.5 pb-2.5 pt-1 [-ms-overflow-style:none] [scrollbar-width:none] md:px-4 [&::-webkit-scrollbar]:hidden">
+          <nav className="flex flex-wrap gap-0.5 px-2.5 pb-2.5 pt-1 md:flex-nowrap md:overflow-x-auto md:px-4 md:[-ms-overflow-style:none] md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden">
             {nav.map((item) => {
               const href = portalHref("admin", item.path);
               const active = matchPortalPath(pathname, "admin", item.path);
@@ -128,7 +128,7 @@ export function SuperShell({ children }: { children: ReactNode }) {
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "ios-press relative flex min-w-[3.6rem] shrink-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[10px] font-semibold transition-colors",
+                    "ios-press relative flex min-w-[3.15rem] shrink-0 flex-col items-center gap-0.5 rounded-xl px-1.5 py-1.5 text-[10px] font-semibold transition-colors",
                     active ? "bg-accent-soft text-accent" : "text-ink-faint hover:text-ink-soft",
                   )}
                 >

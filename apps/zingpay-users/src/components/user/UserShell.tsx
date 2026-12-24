@@ -82,7 +82,7 @@ export function UserShell({
               aria-label="Open profile menu"
               aria-current={profileActive ? "page" : undefined}
               className={cn(
-                "ios-press inline-flex h-9 items-center gap-1 rounded-full border border-line bg-bg-elevated pl-0.5 pr-2 transition",
+                "ios-press inline-flex h-11 items-center gap-1 rounded-full border border-line bg-bg-elevated pl-0.5 pr-2 transition",
                 profileActive
                   ? "border-accent/40 bg-accent-soft"
                   : "hover:border-line-strong",
@@ -114,7 +114,9 @@ export function UserShell({
       <main
         className={cn(
           "relative z-10 px-3.5 pt-4 md:px-5",
-          hideTabbar ? "pb-8" : "safe-pb",
+          hideTabbar
+            ? "pb-[max(2rem,calc(1rem+env(safe-area-inset-bottom,0px)))]"
+            : "safe-pb",
         )}
       >
         {children}

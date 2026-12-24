@@ -9,9 +9,7 @@ export function AgentAuthGate({ children }: { children: ReactNode }) {
   const session = useAppStore((s) => s.session);
   const authReady = useAppStore((s) => s.authReady);
 
-  const ok =
-    session &&
-    (session.role === "agent" || session.role === "superadmin");
+  const ok = session?.role === "agent";
 
   if (!authReady) {
     return (

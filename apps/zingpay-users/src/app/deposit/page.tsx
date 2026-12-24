@@ -233,6 +233,12 @@ function DepositInner() {
                 The {network} address is not configured yet. Contact support
                 before sending USDT.
               </p>
+              <Link
+                href={portalHref("app", "/profile/support")}
+                className="ios-press mt-3 inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-4 text-[13px] font-semibold text-white"
+              >
+                Open support
+              </Link>
             </div>
           ) : (
             <>

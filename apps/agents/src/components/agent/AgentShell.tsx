@@ -65,7 +65,7 @@ export function AgentShell({ children }: { children: ReactNode }) {
             <Link
               href={portalHref("agent", "/inbox")}
               aria-label={unread > 0 ? `${unread} unread chats` : "Inbox"}
-              className="ios-press relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink"
+              className="ios-press relative inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink"
             >
               <Bell size={15} />
               {unread > 0 ? (
@@ -77,7 +77,7 @@ export function AgentShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               aria-label="Log out"
-              className="ios-press inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink-soft"
+              className="ios-press inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-ink-soft"
               onClick={() => {
                 void logout().finally(() => {
                   window.location.href = homeHref;

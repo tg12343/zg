@@ -79,14 +79,14 @@ export default function AdminOrdersPage() {
         </p>
       ) : null}
 
-      <div className="flex gap-1 overflow-x-auto rounded-full bg-black/[0.04] p-1">
+      <div className="flex flex-wrap gap-1 rounded-[18px] bg-black/[0.04] p-1">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setFilter(t.id)}
             className={cn(
-              "ios-press min-h-9 shrink-0 rounded-full px-3 text-[12px] font-semibold",
+              "ios-press min-h-11 shrink-0 rounded-full px-3 text-[12px] font-semibold",
               filter === t.id ? "bg-white text-ink shadow-sm" : "text-ink-soft",
             )}
           >

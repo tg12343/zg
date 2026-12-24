@@ -290,7 +290,7 @@ export default function SuperPlatformPage() {
                 <div className="mt-3 grid gap-4">
                   <Field
                     label="Support Telegram"
-                    hint="Full URL, e.g. https://t.me/yourdesk"
+                    hint="Full URL or @username, e.g. https://t.me/zinggpay"
                   >
                     <Input
                       value={form.supportTelegram}
@@ -300,7 +300,7 @@ export default function SuperPlatformPage() {
                   </Field>
                   <Field
                     label="Support WhatsApp"
-                    hint="Full URL, e.g. https://wa.me/91…"
+                    hint="Full URL or phone with country code, e.g. +62…"
                   >
                     <Input
                       value={form.supportWhatsapp}

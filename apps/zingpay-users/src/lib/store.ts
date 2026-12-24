@@ -509,9 +509,19 @@ export const useAppStore = create<AppState>()(
           users: state.users ?? [],
         };
       },
-      // Session + light settings only. Profile, payments, orders → Supabase.
+      // Session + light settings. Keep the signed-in profile so reloads
+      // do not blank the app while /me hydrates. Payments still come from Supabase.
       partialize: (state) => ({
         session: state.session,
+        users: state.session
+          ? state.users
+              .filter((u) => u.id === state.session?.userId)
+              .map((u) => ({
+                ...u,
+                password: "",
+                mpin: u.mpin ? "****" : undefined,
+              }))
+          : [],
         settings: {
           ...defaultSettings,
           usdtInrRate: state.settings.usdtInrRate,

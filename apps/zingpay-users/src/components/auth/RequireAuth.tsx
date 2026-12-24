@@ -66,8 +66,10 @@ export function RequireAuth({
   }, [authReady, session, roles, allowIncomplete, pathname]);
 
   // Wait for /me so pages do not flash “Account not found” after reload.
+  // Session is persisted; the user profile is not, so a session without a user
+  // still means bootstrap has not finished hydrating the account.
   if (session && (!roles || roles.includes(session.role))) {
-    if (!user && !authReady) {
+    if (!user) {
       return (
         <div className="flex min-h-screen items-center justify-center text-sm text-ink-soft">
           Loading…

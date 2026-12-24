@@ -7,6 +7,22 @@ import {
 import { getAdminDb } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
+function normalizeTelegram(raw: string) {
+  const value = raw.trim();
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return value;
+  const handle = value.replace(/^@/, "").replace(/^t\.me\//i, "");
+  return handle ? `https://t.me/${handle}` : "";
+}
+
+function normalizeWhatsapp(raw: string) {
+  const value = raw.trim();
+  if (!value) return "";
+  if (/^https?:\/\//i.test(value)) return value;
+  const digits = value.replace(/\D/g, "");
+  return digits.length >= 8 ? `https://wa.me/${digits}` : value;
+}
+
 export async function GET(req: Request) {
   if (!isSupabaseConfigured()) {
     return jsonErr("Supabase not configured.", 503, "SUPABASE_NOT_CONFIGURED");
@@ -83,10 +99,10 @@ export async function PATCH(req: Request) {
     patch.bep20_qr_url = String(body.bep20QrUrl || "").trim();
   }
   if (body?.supportTelegram !== undefined) {
-    patch.support_telegram = String(body.supportTelegram || "").trim();
+    patch.support_telegram = normalizeTelegram(String(body.supportTelegram || ""));
   }
   if (body?.supportWhatsapp !== undefined) {
-    patch.support_whatsapp = String(body.supportWhatsapp || "").trim();
+    patch.support_whatsapp = normalizeWhatsapp(String(body.supportWhatsapp || ""));
   }
   if (body?.apkUrl !== undefined) {
     patch.apk_url = String(body.apkUrl || "").trim();

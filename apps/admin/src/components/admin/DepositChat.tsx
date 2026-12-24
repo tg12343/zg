@@ -1,11 +1,11 @@
 "use client";
 
 import { Button } from "@/components/ui/Button";
-import { apiGet, apiPost } from "@/lib/api/client";
+import { apiGet, apiPatch, apiPost } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { formatUsdt } from "@/lib/format";
 import { fileToCompressedDataUrl } from "@/lib/image";
-import { ImagePlus, Send } from "lucide-react";
+import { Check, ImagePlus, Send, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Deposit = {
@@ -16,6 +16,7 @@ type Deposit = {
   txHash: string;
   userName?: string;
   userPhone?: string;
+  proofUrl?: string;
   createdAt: string;
 };
 
@@ -33,6 +34,8 @@ export function DepositChat({ depositId }: { depositId: string }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [proofOpen, setProofOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const lastAtRef = useRef("");
@@ -107,6 +110,23 @@ export function DepositChat({ depositId }: { depositId: string }) {
     lastAtRef.current = res.data.message.createdAt;
   };
 
+  const review = async (status: "approved" | "rejected") => {
+    setReviewing(true);
+    setError("");
+    const res = await apiPatch<{ deposit: Deposit }>(
+      `/api/admin/deposits/${depositId}`,
+      { status },
+    );
+    setReviewing(false);
+    if (!res.ok) {
+      setError(res.error);
+      return;
+    }
+    setDeposit((current) =>
+      current ? { ...current, ...res.data.deposit, status } : res.data.deposit,
+    );
+  };
+
   const onSend = async () => {
     const body = text.trim();
     if (!body) return;
@@ -148,6 +168,38 @@ export function DepositChat({ depositId }: { depositId: string }) {
           {deposit.network} · {deposit.status}
         </p>
         <p className="mt-0.5 font-mono text-[10px] text-ink-faint">{hash}</p>
+        <div className="mt-2 flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={!deposit.proofUrl}
+            onClick={() => setProofOpen(true)}
+            className="ios-press inline-flex h-10 items-center rounded-full border border-line px-3 text-[12px] font-semibold text-ink disabled:opacity-45"
+          >
+            View proof
+          </button>
+          {deposit.status === "pending" ? (
+            <>
+              <button
+                type="button"
+                disabled={reviewing}
+                aria-label="Reject"
+                onClick={() => void review("rejected")}
+                className="ios-press inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger disabled:opacity-45"
+              >
+                <X size={15} />
+              </button>
+              <button
+                type="button"
+                disabled={reviewing}
+                onClick={() => void review("approved")}
+                className="ios-press ml-auto inline-flex h-10 items-center gap-1 rounded-full bg-accent px-3.5 text-[12px] font-semibold text-navy disabled:opacity-45"
+              >
+                <Check size={14} />
+                {reviewing ? "…" : "Approve"}
+              </button>
+            </>
+          ) : null}
+        </div>
       </section>
 
       <div className="min-h-0 flex-1 space-y-2 overflow-y-auto rounded-[12px] border border-line bg-bg px-2.5 py-2.5">
@@ -246,6 +298,38 @@ export function DepositChat({ depositId }: { depositId: string }) {
           <Send size={14} />
         </Button>
       </div>
+
+      {proofOpen && deposit.proofUrl ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-navy/70 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-10"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setProofOpen(false)}
+        >
+          <div
+            className="max-h-full w-full max-w-lg overflow-auto rounded-2xl bg-bg p-3"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="mb-2 flex items-center justify-between">
+              <p className="text-[13px] font-semibold text-ink">Deposit proof</p>
+              <button
+                type="button"
+                aria-label="Close proof"
+                className="ios-press inline-flex h-10 w-10 items-center justify-center rounded-full border border-line"
+                onClick={() => setProofOpen(false)}
+              >
+                <X size={15} />
+              </button>
+            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={deposit.proofUrl}
+              alt="Deposit proof"
+              className="mx-auto max-h-[70vh] w-full rounded-xl object-contain"
+            />
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
