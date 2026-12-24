@@ -204,9 +204,9 @@ export const useAppStore = create<AppState>()(
       },
 
       logout: async () => {
+        await apiPost("/api/auth/logout", {}).catch(() => {});
         clearDurableSession();
         set({ session: null });
-        await apiPost("/api/auth/logout", {}).catch(() => {});
       },
 
       register: ({ phone, password, name, invite }) => {

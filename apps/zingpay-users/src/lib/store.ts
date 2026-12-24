@@ -189,9 +189,12 @@ export const useAppStore = create<AppState>()(
       },
 
       logout: async () => {
+        // Clear the API cookie before dropping the client session.
+        // RequireAuth redirects as soon as session is null, and that
+        // navigation aborted the logout request and left the cookie alive.
+        await apiPost("/api/auth/logout", {}).catch(() => {});
         clearDurableSession();
         set({ session: null });
-        await apiPost("/api/auth/logout", {}).catch(() => {});
       },
 
       register: ({ phone, password, name, invite }) => {
