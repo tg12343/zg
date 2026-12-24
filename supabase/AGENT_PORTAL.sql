@@ -15,7 +15,6 @@ create table if not exists public.agents (
   username text not null,
   password_hash text not null,
   name text not null default '',
-  invite_code text not null unique,
   status text not null default 'active'
     check (status in ('active', 'locked')),
   created_at timestamptz not null default now(),
@@ -24,6 +23,9 @@ create table if not exists public.agents (
 
 create unique index if not exists agents_username_unique
   on public.agents (lower(username));
+
+-- Agents have no invite/referral codes. Member codes live on public.users.
+alter table public.agents drop column if exists invite_code;
 
 -- ─── Admins (super) ──────────────────────────────────────────
 create table if not exists public.admins (
@@ -74,13 +76,12 @@ alter table public.users drop column if exists username;
 do $$
 begin
   -- Move legacy agent/admin rows out of users → agents
-  insert into public.agents (id, username, password_hash, name, invite_code, status, created_at, updated_at)
+  insert into public.agents (id, username, password_hash, name, status, created_at, updated_at)
   select
     u.id,
     coalesce(nullif(lower(trim(u.phone)), ''), 'agent_' || substr(u.id::text, 1, 8)),
     coalesce(u.password_hash, 'ChangeMe@123'),
     coalesce(nullif(u.name, ''), 'Agent'),
-    coalesce(nullif(u.invite_code, ''), 'AG' || upper(substr(replace(u.id::text, '-', ''), 1, 8))),
     case when u.status = 'locked' then 'locked' else 'active' end,
     u.created_at,
     u.updated_at
@@ -131,50 +132,10 @@ grant select, insert, update, delete, truncate, references, trigger
 
 revoke all on table public.agents, public.admins from anon, authenticated;
 
--- ─── Seed logins (bcrypt hashes — change passwords later) ────
--- admin / Admin@123 · agent01|agent02 / Agent@123
-
-insert into public.admins (id, username, password_hash, name, status)
-values (
-  'a0000000-0000-4000-8000-000000000001',
-  'admin',
-  '$2b$10$hUpEZhCOxwDa7yYvqAuJO.nMC5v99KomtR7BimoSKEzj0zn0zUWn.',
-  'Main Admin',
-  'active'
-)
-on conflict (id) do update set
-  username = excluded.username,
-  password_hash = excluded.password_hash,
-  name = excluded.name,
-  status = 'active',
-  updated_at = now();
-
-insert into public.agents (id, username, password_hash, name, invite_code, status)
-values
-  (
-    'a0000000-0000-4000-8000-000000000011',
-    'agent01',
-    '$2b$10$qgrYYdrGLhtfTJubPBn1BeWc5lnBkdoTB/tbf2Bzy.51i482ZkzXW',
-    'Agent One',
-    'AG01DESK1',
-    'active'
-  ),
-  (
-    'a0000000-0000-4000-8000-000000000012',
-    'agent02',
-    '$2b$10$qgrYYdrGLhtfTJubPBn1BeWc5lnBkdoTB/tbf2Bzy.51i482ZkzXW',
-    'Agent Two',
-    'AG02DESK2',
-    'active'
-  )
-on conflict (id) do update set
-  username = excluded.username,
-  password_hash = excluded.password_hash,
-  name = excluded.name,
-  invite_code = excluded.invite_code,
-  status = 'active',
-  updated_at = now();
+-- Staff logins are issued separately. Do not seed demo admin/agent passwords here.
+-- Re-running this file must not restore old accounts.
 
 comment on table public.agents is 'Desk agents — username/password; not in users';
 comment on table public.admins is 'Super admins — username/password; not in users';
 comment on column public.users.agent_id is 'Owning agent (public.agents.id)';
+comment on column public.users.invite_code is 'Member invite code used to onboard new users and earn team commission';

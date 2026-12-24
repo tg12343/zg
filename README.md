@@ -67,10 +67,7 @@ Run in Supabase SQL Editor (in order):
 4. [`supabase/AGENT_ADS.sql`](supabase/AGENT_ADS.sql) — agent offers on member home  
 5. [`supabase/SELL_ORDERS.sql`](supabase/SELL_ORDERS.sql) — P2P sell orders + private chat  
 
-| Portal | Username | Password | Owns |
-|--------|----------|----------|------|
-| Admin | `admin` | `Admin@123` | Agents, deposit approve, platform rate/wallets |
-| Agent | `agent01` | `Agent@123` | One ad, sell orders, private chat |
+Staff logins are issued separately and are not stored in this repo. Admin approves deposits and platform settings. Each agent owns one ad, sell orders, and private chat.
 
 **Flow:** members browse agent ads on home → open a sell order + chat with that agent only. Deposits are submitted by members and approved only in admin.
 

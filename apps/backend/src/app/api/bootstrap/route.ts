@@ -39,7 +39,7 @@ function mapAgent(row: Record<string, unknown>): User {
     {
       ...row,
       phone: row.username,
-      invite_code: row.invite_code,
+      invite_code: "",
     },
     "agent",
   );
@@ -79,7 +79,7 @@ export async function GET(req: Request) {
       db.from("users").select(userCols).order("created_at", { ascending: false }).limit(500),
       db
         .from("agents")
-        .select("id, username, name, invite_code, status, created_at")
+        .select("id, username, name, status, created_at")
         .order("created_at", { ascending: false })
         .limit(200),
       db
@@ -114,7 +114,7 @@ export async function GET(req: Request) {
     const [agentRes, usersRes] = await Promise.all([
       db
         .from("agents")
-        .select("id, username, name, invite_code, status, created_at")
+        .select("id, username, name, status, created_at")
         .eq("id", session.sub)
         .maybeSingle(),
       db

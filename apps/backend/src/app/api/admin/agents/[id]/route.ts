@@ -26,7 +26,7 @@ export async function GET(
   const db = getAdminDb();
   const { data: agent, error } = await db
     .from("agents")
-    .select("id, username, name, invite_code, status, created_at")
+    .select("id, username, name, status, created_at")
     .eq("id", id)
     .maybeSingle();
 
@@ -99,7 +99,7 @@ export async function GET(
       id: agent.id,
       username: agent.username,
       name: agent.name,
-      inviteCode: agent.invite_code,
+      inviteCode: "",
       status: agent.status,
       createdAt: agent.created_at,
       updatedAt: agent.created_at,
@@ -295,7 +295,7 @@ export async function PATCH(
     .from("agents")
     .update(patch)
     .eq("id", id)
-    .select("id, username, name, invite_code, status, created_at")
+    .select("id, username, name, status, created_at")
     .maybeSingle();
 
   if (error || !data) {

@@ -47,7 +47,7 @@ const demoAgent: User = {
   password: "Agent@123",
   name: "Demo Agent",
   role: "agent",
-  inviteCode: "AG1001",
+  inviteCode: "",
   balanceUsdt: 0,
   balanceInr: 0,
   status: "active",
@@ -422,7 +422,6 @@ export const useAppStore = create<AppState>()(
         if (get().users.some((row) => (row.username || "").toLowerCase() === u)) {
           return { ok: false, message: "Username already taken." };
         }
-        const inviteCode = `AG${Math.floor(1000 + Math.random() * 9000)}`;
         const agent: User = {
           id: id("ag"),
           phone: "",
@@ -430,7 +429,7 @@ export const useAppStore = create<AppState>()(
           password,
           name: name.trim() || u,
           role: "agent",
-          inviteCode,
+          inviteCode: "",
           balanceUsdt: 0,
           balanceInr: 0,
           status: "active",

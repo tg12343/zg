@@ -31,7 +31,6 @@ type AgentRow = {
   id: string;
   username: string;
   name: string;
-  invite_code: string;
   status: string;
   created_at: string;
   memberCount?: number;

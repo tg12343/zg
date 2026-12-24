@@ -4,7 +4,7 @@ import { getSessionFromRequest } from "@/lib/auth/session";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
-function inviteCode() {
+function leftoverAgentCode() {
   return `AG${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
 }
 
@@ -20,7 +20,7 @@ export async function GET(req: Request) {
   const db = getAdminDb();
   const { data, error } = await db
     .from("agents")
-    .select("id, username, name, invite_code, status, created_at")
+    .select("id, username, name, status, created_at")
     .order("created_at", { ascending: false })
     .limit(200);
 
@@ -123,17 +123,28 @@ export async function POST(req: Request) {
 
   const db = getAdminDb();
   const password_hash = await hashPassword(password);
-  const { data, error } = await db
+  const row = {
+    username,
+    password_hash,
+    name,
+    status: "active" as const,
+  };
+  let { data, error } = await db
     .from("agents")
-    .insert({
-      username,
-      password_hash,
-      name,
-      invite_code: inviteCode(),
-      status: "active",
-    })
-    .select("id, username, name, invite_code, status, created_at")
+    .insert(row)
+    .select("id, username, name, status, created_at")
     .single();
+
+  // Older schemas still require a unique agents.invite_code column.
+  if (error && /invite_code/i.test(error.message || "")) {
+    const retry = await db
+      .from("agents")
+      .insert({ ...row, invite_code: leftoverAgentCode() })
+      .select("id, username, name, status, created_at")
+      .single();
+    data = retry.data;
+    error = retry.error;
+  }
 
   if (error) {
     console.error("[admin/agents]", error.message);

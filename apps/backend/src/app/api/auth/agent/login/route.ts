@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   const db = getAdminDb();
   const { data: agent, error } = await db
     .from("agents")
-    .select("id, username, password_hash, name, status, invite_code")
+    .select("id, username, password_hash, name, status")
     .eq("username", username)
     .maybeSingle();
 
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
     username: agent.username || username,
     name: agent.name,
     role: "agent" as const,
-    inviteCode: agent.invite_code,
+    inviteCode: "",
     balanceUsdt: 0,
     balanceInr: 0,
     sessionToken,

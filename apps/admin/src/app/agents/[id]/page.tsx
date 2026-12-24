@@ -24,7 +24,6 @@ type AgentDetail = {
     id: string;
     username: string;
     name: string;
-    inviteCode: string;
     status: string;
     createdAt: string;
     updatedAt: string;

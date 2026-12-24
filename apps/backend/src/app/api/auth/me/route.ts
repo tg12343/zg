@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   if (session.role === "agent") {
     const { data: agent, error } = await db
       .from("agents")
-      .select("id, username, name, status, invite_code")
+      .select("id, username, name, status")
       .eq("id", session.sub)
       .maybeSingle();
     if (error || !agent) return jsonErr("Agent not found.", 404);
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
       username: agent.username,
       name: agent.name,
       role: "agent" as const,
-      inviteCode: agent.invite_code,
+      inviteCode: "",
       balanceUsdt: 0,
       balanceInr: 0,
       avatarUrl: "/brand/agent-mark.svg",

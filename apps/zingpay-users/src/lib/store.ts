@@ -410,7 +410,7 @@ export const useAppStore = create<AppState>()(
         if (get().users.some((row) => (row.username || "").toLowerCase() === u)) {
           return { ok: false, message: "Username already taken." };
         }
-        const inviteCode = `AG${Math.floor(1000 + Math.random() * 9000)}`;
+        const inviteCode = "";
         const agent: User = {
           id: id("ag"),
           phone: "",

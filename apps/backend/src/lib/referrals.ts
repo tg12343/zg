@@ -35,18 +35,6 @@ export async function findUserReferrer(db: SupabaseClient, invite: string) {
     };
   }
 
-  const { data: agent } = await db
-    .from("agents")
-    .select("id")
-    .ilike("invite_code", code)
-    .maybeSingle();
-  if (agent) {
-    return {
-      ok: false as const,
-      error: "Use a member invite code. Agent codes are not accepted.",
-    };
-  }
-
   const { data: referrer } = await db
     .from("users")
     .select("id, invite_code, agent_id, status, role")
