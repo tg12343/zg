@@ -2,31 +2,19 @@ import { jsonErr, jsonOk } from "@/lib/api/http";
 import { writeAudit } from "@/lib/audit";
 import { getSessionFromRequest } from "@/lib/auth/session";
 import {
-  SELL_ORDER_COLS,
-  SELL_ORDER_COLS_WITH_KIND,
   mapSellOrder,
+  querySellOrders,
   type SellOrderRow,
 } from "@/lib/sell-orders";
 import { getAdminDb } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 
 async function loadOrder(db: ReturnType<typeof getAdminDb>, id: string) {
-  const withKind = await db
-    .from("sell_orders")
-    .select(
-      `${SELL_ORDER_COLS_WITH_KIND}, users:user_id ( name, phone ), agents:agent_id ( name )`,
-    )
-    .eq("id", id)
-    .maybeSingle();
-  if (!withKind.error) return withKind;
-
-  return db
-    .from("sell_orders")
-    .select(
-      `${SELL_ORDER_COLS}, users:user_id ( name, phone ), agents:agent_id ( name )`,
-    )
-    .eq("id", id)
-    .maybeSingle();
+  return querySellOrders(
+    (cols) =>
+      db.from("sell_orders").select(cols).eq("id", id).maybeSingle(),
+    "users:user_id ( name, phone ), agents:agent_id ( name )",
+  );
 }
 
 function canAccess(
@@ -152,17 +140,32 @@ export async function PATCH(
     }
   }
 
-  const { data: updated, error: updErr } = await db
+  const { error: updErr } = await db
     .from("sell_orders")
     .update({ status: next, updated_at: new Date().toISOString() })
-    .eq("id", id)
-    .select(SELL_ORDER_COLS)
-    .single();
+    .eq("id", id);
 
-  if (updErr || !updated) {
-    console.error("[sell-orders PATCH]", updErr?.message);
+  if (updErr) {
+    console.error("[sell-orders PATCH]", updErr.message);
     return jsonErr("Could not update order.", 500);
   }
+
+  const { data: updated, error: reloadErr } = await loadOrder(db, id);
+  if (reloadErr || !updated) {
+    console.error("[sell-orders PATCH reload]", reloadErr?.message);
+    return jsonErr("Could not update order.", 500);
+  }
+
+  const updatedRow = updated as unknown as SellOrderRow & {
+    users?: { name?: string; phone?: string } | { name?: string; phone?: string }[];
+    agents?: { name?: string } | { name?: string }[];
+  };
+  const updatedUser = Array.isArray(updatedRow.users)
+    ? updatedRow.users[0]
+    : updatedRow.users;
+  const updatedAgent = Array.isArray(updatedRow.agents)
+    ? updatedRow.agents[0]
+    : updatedRow.agents;
 
   const systemBody =
     next === "paid"
@@ -191,5 +194,11 @@ export async function PATCH(
     meta: `${id} · ${Number(row.amount_usdt)} USDT · ${current}→${next}`,
   });
 
-  return jsonOk({ order: mapSellOrder(updated as SellOrderRow) });
+  return jsonOk({
+    order: mapSellOrder(updatedRow, {
+      userName: updatedUser?.name,
+      userPhone: updatedUser?.phone,
+      agentName: updatedAgent?.name,
+    }),
+  });
 }

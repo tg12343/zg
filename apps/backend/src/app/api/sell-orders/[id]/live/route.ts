@@ -1,9 +1,9 @@
 import { jsonErr } from "@/lib/api/http";
 import { getSessionFromRequest } from "@/lib/auth/session";
 import {
-  SELL_ORDER_COLS,
   mapChatMessage,
   mapSellOrder,
+  querySellOrders,
   type ChatMessageRow,
   type SellOrderRow,
 } from "@/lib/sell-orders";
@@ -41,11 +41,9 @@ export async function GET(
 
   const { id } = await ctx.params;
   const db = getAdminDb();
-  const { data, error } = await db
-    .from("sell_orders")
-    .select(SELL_ORDER_COLS)
-    .eq("id", id)
-    .maybeSingle();
+  const { data, error } = await querySellOrders((cols) =>
+    db.from("sell_orders").select(cols).eq("id", id).maybeSingle(),
+  );
 
   if (error || !data) return jsonErr("Order not found.", 404);
   const order = data as SellOrderRow;
@@ -95,11 +93,9 @@ export async function GET(
             filter: `id=eq.${id}`,
           },
           async () => {
-            const { data: fresh } = await db
-              .from("sell_orders")
-              .select(SELL_ORDER_COLS)
-              .eq("id", id)
-              .maybeSingle();
+            const { data: fresh } = await querySellOrders((cols) =>
+              db.from("sell_orders").select(cols).eq("id", id).maybeSingle(),
+            );
             if (fresh) {
               push("order", { order: mapSellOrder(fresh as SellOrderRow) });
             }

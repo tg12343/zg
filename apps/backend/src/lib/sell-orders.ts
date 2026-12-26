@@ -99,6 +99,35 @@ export const SELL_ORDER_COLS_WITH_KIND = `${SELL_ORDER_COLS.replace(
   ", payment_kind, created_at",
 )}`;
 
+export function sellOrderSelect(extra = "", withKind = true) {
+  const cols = withKind ? SELL_ORDER_COLS_WITH_KIND : SELL_ORDER_COLS;
+  return extra ? `${cols}, ${extra}` : cols;
+}
+
+export function missingPaymentKind(message?: string | null) {
+  return Boolean(message && /payment_kind/i.test(message));
+}
+
+/** Read sell orders with payment_kind, falling back on older databases. */
+export async function querySellOrders(
+  run: (
+    cols: string,
+  ) => PromiseLike<{ data: unknown; error: { message: string } | null }>,
+  extra = "",
+  // Supabase infers row types from literal select strings; the helper takes a
+  // dynamic column list, so callers keep the same loose row shape as before.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+): Promise<{ data: any; error: { message: string } | null }> {
+  const first = await run(sellOrderSelect(extra, true));
+  if (!first.error || !missingPaymentKind(first.error.message)) {
+    return first as { data: any; error: { message: string } | null };
+  }
+  return (await run(sellOrderSelect(extra, false))) as {
+    data: any;
+    error: { message: string } | null;
+  };
+}
+
 export const CHAT_COLS =
   "id, order_id, sender_role, sender_id, body, attachment_url, created_at";
 

@@ -4,8 +4,8 @@ import { getSessionFromRequest } from "@/lib/auth/session";
 import { markChatRead } from "@/lib/chat-reads";
 import {
   CHAT_COLS,
-  SELL_ORDER_COLS,
   mapChatMessage,
+  querySellOrders,
   type ChatMessageRow,
   type SellOrderRow,
 } from "@/lib/sell-orders";
@@ -47,11 +47,9 @@ async function getOrderOrDeny(
   }
 
   const db = getAdminDb();
-  const { data, error } = await db
-    .from("sell_orders")
-    .select(SELL_ORDER_COLS)
-    .eq("id", orderId)
-    .maybeSingle();
+  const { data, error } = await querySellOrders((cols) =>
+    db.from("sell_orders").select(cols).eq("id", orderId).maybeSingle(),
+  );
 
   if (error || !data) {
     return { ok: false, response: jsonErr("Order not found.", 404) };

@@ -3,8 +3,8 @@ import { AD_COLS, mapAd, type AdRow } from "@/lib/ads";
 import { hashPassword } from "@/lib/auth/password";
 import { isSession, requireAdmin } from "@/lib/auth/require-admin";
 import {
-  SELL_ORDER_COLS,
   mapSellOrder,
+  querySellOrders,
   type SellOrderRow,
 } from "@/lib/sell-orders";
 import { getAdminDb } from "@/lib/supabase/admin";
@@ -50,12 +50,16 @@ export async function GET(
         .eq("agent_id", id)
         .order("created_at", { ascending: false })
         .limit(50),
-      db
-        .from("sell_orders")
-        .select(`${SELL_ORDER_COLS}, users:user_id ( name, phone )`)
-        .eq("agent_id", id)
-        .order("created_at", { ascending: false })
-        .limit(40),
+      querySellOrders(
+        (cols) =>
+          db
+            .from("sell_orders")
+            .select(cols)
+            .eq("agent_id", id)
+            .order("created_at", { ascending: false })
+            .limit(40),
+        "users:user_id ( name, phone )",
+      ),
       db
         .from("audits")
         .select("id, actor_id, actor_role, action, meta, created_at")
@@ -75,7 +79,7 @@ export async function GET(
         .eq("agent_id", id),
     ]);
 
-  const orders = (ordersRes.data || []).map((row) => {
+  const orders = ((ordersRes.data || []) as Array<SellOrderRow & { users?: unknown }>).map((row) => {
     const user = row.users as
       | { name?: string; phone?: string }
       | { name?: string; phone?: string }[]

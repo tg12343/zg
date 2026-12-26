@@ -1,8 +1,8 @@
 import { jsonErr, jsonOk } from "@/lib/api/http";
 import { isSession, requireAdmin } from "@/lib/auth/require-admin";
 import {
-  SELL_ORDER_COLS,
   mapSellOrder,
+  querySellOrders,
   type SellOrderRow,
 } from "@/lib/sell-orders";
 import { getAdminDb } from "@/lib/supabase/admin";
@@ -19,21 +19,22 @@ export async function GET(req: Request) {
   const status = url.searchParams.get("status") || "attention";
 
   const db = getAdminDb();
-  let query = db
-    .from("sell_orders")
-    .select(
-      `${SELL_ORDER_COLS}, users:user_id ( name, phone ), agents:agent_id ( name, username )`,
-    )
-    .order("created_at", { ascending: false })
-    .limit(150);
-
-  if (status === "attention") {
-    query = query.in("status", ["open", "paid", "disputed"]);
-  } else if (status !== "all") {
-    query = query.eq("status", status);
-  }
-
-  const { data, error } = await query;
+  const { data, error } = await querySellOrders(
+    (cols) => {
+      let query = db
+        .from("sell_orders")
+        .select(cols)
+        .order("created_at", { ascending: false })
+        .limit(150);
+      if (status === "attention") {
+        query = query.in("status", ["open", "paid", "disputed"]);
+      } else if (status !== "all") {
+        query = query.eq("status", status);
+      }
+      return query;
+    },
+    "users:user_id ( name, phone ), agents:agent_id ( name, username )",
+  );
   if (error) {
     console.error("[admin/sell-orders]", error.message);
     if (/relation .*sell_orders/i.test(error.message)) {
@@ -46,7 +47,7 @@ export async function GET(req: Request) {
     return jsonErr("Failed to load sell orders.", 500);
   }
 
-  const orders = (data || []).map((row) => {
+  const orders = ((data || []) as Array<SellOrderRow & { users?: unknown; agents?: unknown }>).map((row) => {
     const user = row.users as
       | { name?: string; phone?: string }
       | { name?: string; phone?: string }[]

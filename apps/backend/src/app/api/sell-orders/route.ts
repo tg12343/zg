@@ -8,6 +8,7 @@ import { getPlatformSettings } from "@/lib/platform-settings";
 import {
   SELL_ORDER_COLS,
   mapSellOrder,
+  querySellOrders,
   type SellOrderRow,
 } from "@/lib/sell-orders";
 import { getAdminDb } from "@/lib/supabase/admin";
@@ -22,12 +23,16 @@ export async function GET(req: Request) {
   if (session.role !== "user") return jsonErr("Forbidden.", 403);
 
   const db = getAdminDb();
-  const { data, error } = await db
-    .from("sell_orders")
-    .select(`${SELL_ORDER_COLS}, agents:agent_id ( name )`)
-    .eq("user_id", session.sub)
-    .order("created_at", { ascending: false })
-    .limit(100);
+  const { data, error } = await querySellOrders(
+    (cols) =>
+      db
+        .from("sell_orders")
+        .select(cols)
+        .eq("user_id", session.sub)
+        .order("created_at", { ascending: false })
+        .limit(100),
+    "agents:agent_id ( name )",
+  );
 
   if (error) {
     console.error("[sell-orders GET]", error.message);
@@ -41,7 +46,7 @@ export async function GET(req: Request) {
     return jsonErr("Failed to load orders.", 500);
   }
 
-  const orders = (data || []).map((row) => {
+  const orders = ((data || []) as Array<SellOrderRow & { agents?: unknown }>).map((row) => {
     const agent = row.agents as { name?: string } | { name?: string }[] | null;
     const a = Array.isArray(agent) ? agent[0] : agent;
     return mapSellOrder(row as unknown as SellOrderRow, {
