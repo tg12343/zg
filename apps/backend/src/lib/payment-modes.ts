@@ -3,6 +3,8 @@ export type PaymentModeId =
   | "erupee"
   | "cash_bank"
   | "imps"
+  | "neft"
+  | "rtgs"
   | "gpay"
   | "phonepe";
 
@@ -11,6 +13,8 @@ export const PAYMENT_MODE_IDS: PaymentModeId[] = [
   "gpay",
   "phonepe",
   "imps",
+  "neft",
+  "rtgs",
   "cash_bank",
   "erupee",
 ];
@@ -20,6 +24,8 @@ const LABELS: Record<PaymentModeId, string> = {
   gpay: "Google Pay",
   phonepe: "PhonePe",
   imps: "IMPS",
+  neft: "NEFT",
+  rtgs: "RTGS",
   cash_bank: "Cash bank",
   erupee: "eRupee",
 };
@@ -31,6 +37,10 @@ const ALIASES: Record<string, PaymentModeId> = {
   phonepe: "phonepe",
   imps: "imps",
   "bank transfer": "imps",
+  neft: "neft",
+  "neft bank transfer": "neft",
+  rtgs: "rtgs",
+  "rtgs bank transfer": "rtgs",
   cash_bank: "cash_bank",
   "cash bank": "cash_bank",
   "cash deposit to bank": "cash_bank",

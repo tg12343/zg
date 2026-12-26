@@ -49,6 +49,8 @@ const PAYMENT_LABELS: Record<string, string> = {
   gpay: "Google Pay",
   phonepe: "PhonePe",
   imps: "IMPS bank",
+  neft: "NEFT bank",
+  rtgs: "RTGS bank",
   cash_bank: "Cash to bank",
   erupee: "Digital eRupee",
 };

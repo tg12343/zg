@@ -72,6 +72,8 @@ const PAY_COLORS: Record<PaymentModeId, string> = {
   gpay: "bg-[#4285F4]",
   phonepe: "bg-[#5F259F]",
   imps: "bg-[#E87B35]",
+  neft: "bg-[#0A1628]",
+  rtgs: "bg-[#1B4F8A]",
   cash_bank: "bg-[#2E7D32]",
   erupee: "bg-[#00897B]",
 };

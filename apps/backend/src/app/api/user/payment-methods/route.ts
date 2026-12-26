@@ -9,6 +9,8 @@ const KINDS = new Set([
   "erupee",
   "cash_bank",
   "imps",
+  "neft",
+  "rtgs",
   "gpay",
   "phonepe",
 ]);
@@ -27,7 +29,7 @@ type MethodIn = {
 
 function sanitizeMethods(raw: unknown) {
   if (!Array.isArray(raw)) return null;
-  if (raw.length > 8) return null;
+  if (raw.length > 12) return null;
 
   const out: Record<string, unknown>[] = [];
   for (const item of raw) {
@@ -102,7 +104,11 @@ export async function PUT(req: Request) {
   if (!methods) return jsonErr("Invalid payment methods.");
 
   const imps = methods.find(
-    (m) => m.kind === "imps" || m.kind === "cash_bank",
+    (m) =>
+      m.kind === "imps" ||
+      m.kind === "neft" ||
+      m.kind === "rtgs" ||
+      m.kind === "cash_bank",
   ) as
     | {
         holderName?: string;

@@ -9,6 +9,7 @@ import { apiGet, apiPut } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
 import { fileToCompressedDataUrl } from "@/lib/image";
 import {
+  isBankPayoutKind,
   methodSummary,
   PAYMENT_OPTIONS,
   paymentLabel,
@@ -44,6 +45,8 @@ const OPTION_ICONS: Record<
   erupee: QrCode,
   cash_bank: Building2,
   imps: Landmark,
+  neft: Landmark,
+  rtgs: Landmark,
   gpay: Wallet,
   phonepe: Wallet,
 };
@@ -222,7 +225,7 @@ function PaymentMethodInner() {
         return;
       }
     }
-    if (kind === "cash_bank" || kind === "imps") {
+    if (isBankPayoutKind(kind)) {
       if (holderName.length < 2) {
         setError("Enter the account holder name.");
         return;
@@ -272,7 +275,7 @@ function PaymentMethodInner() {
     draft &&
     (draft.kind === "upi" || draft.kind === "gpay" || draft.kind === "phonepe");
   const needsBank =
-    draft && (draft.kind === "cash_bank" || draft.kind === "imps");
+    draft && isBankPayoutKind(draft.kind);
   const needsQr = draft?.kind === "erupee";
 
   return (

@@ -10,4 +10,4 @@ alter table public.users
 comment on column public.users.avatar_url is
   'Compressed image data URL or public Storage URL';
 comment on column public.users.payment_methods is
-  'Array of receiving options: upi, erupee, cash_bank, imps, gpay, phonepe';
+  'Array of receiving options: upi, erupee, cash_bank, imps, neft, rtgs, gpay, phonepe';

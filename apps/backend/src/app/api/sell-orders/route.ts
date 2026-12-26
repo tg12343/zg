@@ -179,7 +179,7 @@ export async function POST(req: Request) {
     if (kind === "erupee") {
       return Boolean(m.qrDataUrl || String(m.upiId || "").trim());
     }
-    if (kind === "imps" || kind === "cash_bank") {
+    if (kind === "imps" || kind === "neft" || kind === "rtgs" || kind === "cash_bank") {
       return Boolean(m.accountNumber && m.ifsc && m.holderName);
     }
     return false;
@@ -223,6 +223,8 @@ export async function POST(req: Request) {
     gpay: "Google Pay",
     phonepe: "PhonePe",
     imps: "IMPS bank",
+    neft: "NEFT bank",
+    rtgs: "RTGS bank",
     cash_bank: "Cash to bank",
     erupee: "Digital eRupee",
   };

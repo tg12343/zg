@@ -4,6 +4,8 @@ export type PaymentModeId =
   | "erupee"
   | "cash_bank"
   | "imps"
+  | "neft"
+  | "rtgs"
   | "gpay"
   | "phonepe";
 
@@ -16,6 +18,8 @@ export const PAYMENT_MODES: {
   { id: "gpay", label: "Google Pay", short: "GPay" },
   { id: "phonepe", label: "PhonePe", short: "PhonePe" },
   { id: "imps", label: "IMPS Bank Transfer", short: "IMPS" },
+  { id: "neft", label: "NEFT Bank Transfer", short: "NEFT" },
+  { id: "rtgs", label: "RTGS Bank Transfer", short: "RTGS" },
   { id: "cash_bank", label: "Cash Deposit to Bank", short: "Cash bank" },
   { id: "erupee", label: "Digital eRupee", short: "eRupee" },
 ];
@@ -31,6 +35,10 @@ const LABEL_ALIASES: Record<string, PaymentModeId> = {
   "imps bank transfer": "imps",
   "bank transfer": "imps",
   bank: "imps",
+  neft: "neft",
+  "neft bank transfer": "neft",
+  rtgs: "rtgs",
+  "rtgs bank transfer": "rtgs",
   cash_bank: "cash_bank",
   "cash bank": "cash_bank",
   "cash deposit": "cash_bank",

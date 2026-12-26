@@ -32,6 +32,8 @@ export type PaymentMethodKind =
   | "erupee"
   | "cash_bank"
   | "imps"
+  | "neft"
+  | "rtgs"
   | "gpay"
   | "phonepe";
 
