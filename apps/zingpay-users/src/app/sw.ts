@@ -49,11 +49,11 @@ const serwist = new Serwist({
         request.destination === "style" ||
         request.destination === "script" ||
         url.pathname.startsWith("/_next/static/"),
-      handler: new CacheFirst({
+      handler: new StaleWhileRevalidate({
         cacheName: "zingpay-static",
         plugins: [
           new ExpirationPlugin({
-            maxEntries: 80,
+            maxEntries: 120,
             maxAgeSeconds: 60 * 60 * 24 * 30,
           }),
         ],
@@ -78,7 +78,7 @@ const serwist = new Serwist({
         (request.mode === "navigate" || request.destination === "document"),
       handler: new NetworkFirst({
         cacheName: "zingpay-pages",
-        networkTimeoutSeconds: 3,
+        networkTimeoutSeconds: 8,
         plugins: [
           new ExpirationPlugin({
             maxEntries: 40,

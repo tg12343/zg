@@ -1,12 +1,37 @@
 export type ContestPayload = {
   active: boolean;
   title: string;
+  headline: string;
+  body: string;
+  popupTitle: string;
+  popupBody: string;
   prizeUsdt: number;
   weekId: string;
   weekStart: string;
   weekEnd: string;
   timezone: string;
   rules: string[];
+};
+
+export const CONTEST_FALLBACK: ContestPayload = {
+  active: true,
+  title: "Weekly contest",
+  headline: "Highest USDT trade wins 1,000 USDT bonus",
+  body: "Desk promo for this week.",
+  popupTitle: "Highest USDT trade. 1,000 USDT bonus.",
+  popupBody:
+    "Complete P2P sells this week. The desk names the winner after close.",
+  prizeUsdt: 1000,
+  weekId: "",
+  weekStart: "",
+  weekEnd: "",
+  timezone: "Asia/Kolkata",
+  rules: [
+    "The contest week runs Monday 00:00 to Sunday 23:59 India time.",
+    "Completed P2P sells this week count toward the desk contest.",
+    "The week’s highest USDT trader wins the posted bonus.",
+    "The desk announces and credits the bonus after the week closes.",
+  ],
 };
 
 export function contestPopupKey(weekId: string) {
@@ -16,6 +41,9 @@ export function contestPopupKey(weekId: string) {
 export function formatContestRange(weekStart: string, weekEnd: string) {
   const start = new Date(weekStart);
   const last = new Date(new Date(weekEnd).getTime() - 1000);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(last.getTime())) {
+    return "This week";
+  }
   const opts: Intl.DateTimeFormatOptions = {
     day: "numeric",
     month: "short",

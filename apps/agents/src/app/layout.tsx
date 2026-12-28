@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   },
 };
 
+export const instant = false;
+
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,

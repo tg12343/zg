@@ -137,7 +137,7 @@ export function AdminLoginPanel() {
               placeholder="Username"
               autoComplete="username"
               required
-              className="h-10 w-full rounded-xl border border-line bg-bg px-3 text-[13px] text-ink outline-none placeholder:text-ink-faint focus:border-accent/50"
+              className="min-h-11 w-full rounded-xl border border-line bg-bg px-3 text-[13px] text-ink outline-none placeholder:text-ink-faint focus:border-accent/50"
             />
             <div className="relative">
               <input
@@ -147,7 +147,7 @@ export function AdminLoginPanel() {
                 placeholder="Password"
                 autoComplete="current-password"
                 required
-                className="h-10 w-full rounded-xl border border-line bg-bg px-3 pr-11 text-[13px] text-ink outline-none placeholder:text-ink-faint focus:border-accent/50"
+                className="min-h-11 w-full rounded-xl border border-line bg-bg px-3 pr-11 text-[13px] text-ink outline-none placeholder:text-ink-faint focus:border-accent/50"
               />
               <button
                 type="button"

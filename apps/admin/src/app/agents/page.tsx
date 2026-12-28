@@ -196,7 +196,7 @@ export default function AgentsPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search agents"
-          className="h-10 w-full rounded-xl border border-line bg-bg pr-3 pl-9 text-[13px] outline-none focus:border-accent/50"
+          className="min-h-11 w-full rounded-xl border border-line bg-bg pr-3 pl-9 text-[13px] outline-none focus:border-accent/50"
         />
       </div>
 

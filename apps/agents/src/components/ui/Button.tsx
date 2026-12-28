@@ -18,7 +18,7 @@ const styles: Record<Variant, string> = {
 
 const sizes: Record<Size, string> = {
   md: "min-h-11 rounded-full px-5 py-2.5 text-[14px]",
-  sm: "min-h-9 rounded-lg px-3 py-2 text-[12px] gap-1.5",
+  sm: "min-h-11 rounded-lg px-3 py-2 text-[12px] gap-1.5",
 };
 
 export function Button({

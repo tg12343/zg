@@ -17,6 +17,7 @@ import {
   ScrollText,
   Shield,
   SlidersHorizontal,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,6 +26,7 @@ import type { ReactNode } from "react";
 const nav = [
   { path: "/", label: "Home", icon: LayoutDashboard },
   { path: "/agents", label: "Agents", icon: Shield },
+  { path: "/members", label: "Members", icon: Users },
   { path: "/deposits", label: "Deposit", icon: ArrowDownToLine },
   { path: "/inbox", label: "Inbox", icon: Inbox },
   { path: "/orders", label: "Orders", icon: MessageSquare },

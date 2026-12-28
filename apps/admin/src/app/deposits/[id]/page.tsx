@@ -19,7 +19,7 @@ export default function AdminDepositChatPage({
       <div className="flex shrink-0 items-center justify-between gap-2">
         <Link
           href={backHref}
-          className="ios-press inline-flex min-h-9 items-center gap-0.5 text-[12px] font-semibold text-ink-soft"
+          className="ios-press inline-flex min-h-11 items-center gap-0.5 text-[12px] font-semibold text-ink-soft"
         >
           <ChevronLeft size={15} /> Back to queue
         </Link>

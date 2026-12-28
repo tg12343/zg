@@ -8,7 +8,7 @@ import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminInboxPage() {
-  const { unread, threads, refresh, error } = useUnreadNotifications();
+  const { unread, threads, refresh, error, ready } = useUnreadNotifications();
 
   return (
     <div className="space-y-2.5">
@@ -29,7 +29,9 @@ export default function AdminInboxPage() {
         </p>
       ) : null}
 
-      {error ? null : unread === 0 ? (
+      {!ready ? (
+        <p className="text-[13px] text-ink-soft">Loading inbox…</p>
+      ) : error ? null : unread === 0 ? (
         <div className="rounded-[14px] border border-dashed border-line bg-bg-elevated px-4 py-8 text-center">
           <MessageSquare className="mx-auto text-ink-faint" size={16} />
           <p className="mt-2 text-[13px] font-semibold text-ink">All caught up</p>

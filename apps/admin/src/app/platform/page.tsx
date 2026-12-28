@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  ContestVisualEditor,
+  type ContestDraft,
+} from "@/components/superadmin/ContestVisualEditor";
 import { PageIntro } from "@/components/superadmin/SuperShell";
 import { Button } from "@/components/ui/Button";
 import { Card, StatPill } from "@/components/ui/Card";
@@ -7,6 +11,32 @@ import { Field, Input } from "@/components/ui/Input";
 import { apiGet, apiPatch } from "@/lib/api/client";
 import { AlertTriangle } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+
+type ContestSettings = {
+  active: boolean;
+  title: string;
+  headline: string;
+  body: string;
+  popupTitle: string;
+  popupBody: string;
+  prizeUsdt: number;
+  rules: string[];
+};
+
+type ContestForm = ContestDraft;
+
+function contestFormFrom(c: ContestSettings): ContestForm {
+  return {
+    active: c.active,
+    title: c.title,
+    headline: c.headline,
+    body: c.body,
+    popupTitle: c.popupTitle,
+    popupBody: c.popupBody,
+    prizeUsdt: String(c.prizeUsdt),
+    rules: (c.rules || []).join("\n"),
+  };
+}
 
 type Settings = {
   usdtInrRate: number;
@@ -74,10 +104,19 @@ export default function SuperPlatformPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [contest, setContest] = useState<ContestSettings | null>(null);
+  const [contestForm, setContestForm] = useState<ContestForm | null>(null);
+  const [contestBusy, setContestBusy] = useState(false);
+  const [contestError, setContestError] = useState("");
+  const [contestNotice, setContestNotice] = useState("");
+  const [contestEditing, setContestEditing] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const res = await apiGet<{ settings: Settings }>("/api/admin/settings");
+    const [res, contestRes] = await Promise.all([
+      apiGet<{ settings: Settings }>("/api/admin/settings"),
+      apiGet<{ contest: ContestSettings }>("/api/admin/contest"),
+    ]);
     if (!res.ok) {
       setError(res.error);
       setSettings(null);
@@ -85,6 +124,15 @@ export default function SuperPlatformPage() {
       setSettings(res.data.settings);
       setForm(fromSettings(res.data.settings));
       setError("");
+    }
+    if (!contestRes.ok) {
+      setContestError(contestRes.error);
+      setContest(null);
+      setContestForm(null);
+    } else {
+      setContest(contestRes.data.contest);
+      setContestForm(contestFormFrom(contestRes.data.contest));
+      setContestError("");
     }
     setLoading(false);
   }, []);
@@ -154,11 +202,71 @@ export default function SuperPlatformPage() {
     setNotice("Platform settings saved for all members.");
   };
 
+  const setContestField = <K extends keyof ContestForm>(
+    key: K,
+    value: ContestForm[K],
+  ) => {
+    setContestForm((current) =>
+      current ? { ...current, [key]: value } : current,
+    );
+    setContestNotice("");
+  };
+
+  const onSaveContest = async () => {
+    if (!contestForm) return;
+    const prize = Number(contestForm.prizeUsdt);
+    if (!contestForm.title.trim()) {
+      setContestError("Enter a contest label.");
+      return;
+    }
+    if (!contestForm.headline.trim()) {
+      setContestError("Enter the contest headline.");
+      return;
+    }
+    if (!contestForm.popupTitle.trim()) {
+      setContestError("Enter the popup headline.");
+      return;
+    }
+    if (!Number.isFinite(prize) || prize < 0) {
+      setContestError("Enter a valid contest prize.");
+      return;
+    }
+    if (!contestForm.rules.trim()) {
+      setContestError("Add at least one contest rule.");
+      return;
+    }
+
+    setContestBusy(true);
+    const res = await apiPatch<{ contest: ContestSettings }>(
+      "/api/admin/contest",
+      {
+        active: contestForm.active,
+        title: contestForm.title.trim(),
+        headline: contestForm.headline.trim(),
+        body: contestForm.body.trim(),
+        popupTitle: contestForm.popupTitle.trim(),
+        popupBody: contestForm.popupBody.trim(),
+        prizeUsdt: prize,
+        rules: contestForm.rules,
+      },
+    );
+    setContestBusy(false);
+    if (!res.ok) {
+      setContestError(res.error);
+      return;
+    }
+    setContest(res.data.contest);
+    setContestForm(contestFormFrom(res.data.contest));
+    setContestError("");
+    setContestEditing(false);
+    setContestNotice("Contest copy saved for all members.");
+  };
+
   return (
     <div className="rise space-y-4">
       <PageIntro
         title="Platform"
-        lede="Global USDT rate, team commission, deposit wallets, and support links."
+        lede="Global USDT rate, weekly contest copy, deposit wallets, and support links."
       />
 
       {loading ? (
@@ -192,6 +300,31 @@ export default function SuperPlatformPage() {
               tone="accent"
             />
           </section>
+
+          <Card>
+            {contestForm ? (
+              <ContestVisualEditor
+                draft={contestForm}
+                editing={contestEditing}
+                busy={contestBusy}
+                error={contestError}
+                notice={contestNotice}
+                onEditingChange={setContestEditing}
+                onChange={setContestField}
+                onSave={() => void onSaveContest()}
+                onDiscard={() => {
+                  if (contest) setContestForm(contestFormFrom(contest));
+                  setContestError("");
+                  setContestNotice("");
+                  setContestEditing(false);
+                }}
+              />
+            ) : (
+              <p className="text-[13px] text-ink-soft">
+                {contestError || "Contest copy is unavailable."}
+              </p>
+            )}
+          </Card>
 
           <Card className="ring-1 ring-danger/15">
             <div className="flex gap-3">

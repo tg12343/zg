@@ -77,7 +77,7 @@ function AuthInput({
   return (
     <div
       data-no-focus-ring
-      className="relative flex min-h-10 items-center rounded-xl border border-line bg-bg transition focus-within:border-accent/50"
+      className="relative flex min-h-11 items-center rounded-xl border border-line bg-bg transition focus-within:border-accent/50"
     >
       <input
         type={type}
@@ -88,7 +88,7 @@ function AuthInput({
         autoComplete={autoComplete}
         inputMode={inputMode}
         minLength={minLength}
-        className="h-10 w-full rounded-xl bg-transparent px-3 text-[13px] text-ink outline-none placeholder:text-ink-faint"
+        className="min-h-11 w-full rounded-xl bg-transparent px-3 text-[13px] text-ink outline-none placeholder:text-ink-faint"
       />
       {right ? (
         <div className="absolute inset-y-0 right-2 flex items-center">

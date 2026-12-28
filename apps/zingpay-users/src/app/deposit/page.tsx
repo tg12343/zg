@@ -36,12 +36,12 @@ export default function DepositPage() {
 }
 
 function DepositInner() {
-  const storeSettings = useAppStore((s) => s.settings);
   const updateSettings = useAppStore((s) => s.updateSettings);
   const user = useAppStore(
     (s) => s.users.find((u) => u.id === s.session?.userId) ?? null,
   );
   const [live, setLive] = useState<LiveSettings | null>(null);
+  const [settingsError, setSettingsError] = useState("");
   const [network, setNetwork] = useState<(typeof networks)[number]>("TRC20");
   const [amount, setAmount] = useState("");
   const [txHash, setTxHash] = useState("");
@@ -68,7 +68,12 @@ function DepositInner() {
         apiGet<{ settings: LiveSettings }>("/api/settings"),
         loadRecent(),
       ]);
-      if (cancelled || !settingsRes.ok) return;
+      if (cancelled) return;
+      if (!settingsRes.ok) {
+        setSettingsError(settingsRes.error);
+        return;
+      }
+      setSettingsError("");
       setLive(settingsRes.data.settings);
       updateSettings({
         usdtInrRate: settingsRes.data.settings.usdtInrRate,
@@ -92,16 +97,33 @@ function DepositInner() {
     );
   }
 
-  const minDeposit = live?.minUsdtDeposit ?? storeSettings.minUsdtDeposit;
-  const rate = live?.usdtInrRate ?? storeSettings.usdtInrRate;
+  if (!live) {
+    return (
+      <UserShell title="Deposit">
+        <div className="rounded-2xl border border-line bg-bg-elevated px-4 py-8">
+          <p className="text-[13px] text-ink-soft">
+            {settingsError || "Loading desk rate and wallet…"}
+          </p>
+          {settingsError ? (
+            <Button
+              type="button"
+              className="mt-3"
+              onClick={() => window.location.reload()}
+            >
+              Try again
+            </Button>
+          ) : null}
+        </div>
+      </UserShell>
+    );
+  }
+
+  const minDeposit = live.minUsdtDeposit;
+  const rate = live.usdtInrRate;
   const wallet = resolveDepositWallet(
     network,
-    network === "TRC20"
-      ? live?.trc20Address || storeSettings.trc20Address
-      : live?.bep20Address || storeSettings.bep20Address,
-    network === "TRC20"
-      ? live?.trc20QrUrl || storeSettings.trc20QrUrl
-      : live?.bep20QrUrl || storeSettings.bep20QrUrl,
+    network === "TRC20" ? live.trc20Address : live.bep20Address,
+    network === "TRC20" ? live.trc20QrUrl : live.bep20QrUrl,
   );
 
   const onCopy = async () => {

@@ -6,10 +6,14 @@ export function formatInr(value: number) {
   }).format(value);
 }
 
-export function formatUsdt(value: number) {
-  return `${new Intl.NumberFormat("en-IN", {
+export function formatUsdtAmount(value: number) {
+  return new Intl.NumberFormat("en-IN", {
     maximumFractionDigits: 4,
-  }).format(value)} USDT`;
+  }).format(value);
+}
+
+export function formatUsdt(value: number) {
+  return `${formatUsdtAmount(value)} USDT`;
 }
 
 export function formatWhen(iso: string) {

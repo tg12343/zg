@@ -18,6 +18,7 @@ export function useUnreadNotifications(enabled = true) {
   const [unread, setUnread] = useState(0);
   const [threads, setThreads] = useState<NotifThread[]>([]);
   const [error, setError] = useState("");
+  const [ready, setReady] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!enabled) return;
@@ -26,11 +27,13 @@ export function useUnreadNotifications(enabled = true) {
     );
     if (!res.ok) {
       setError(res.error);
+      setReady(true);
       return;
     }
     setError("");
     setUnread(res.data.unread);
     setThreads(res.data.threads);
+    setReady(true);
   }, [enabled]);
 
   useEffect(() => {
@@ -45,5 +48,5 @@ export function useUnreadNotifications(enabled = true) {
     };
   }, [enabled, refresh]);
 
-  return { unread, threads, refresh, error };
+  return { unread, threads, refresh, error, ready };
 }

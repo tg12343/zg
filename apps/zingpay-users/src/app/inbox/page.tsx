@@ -16,15 +16,17 @@ export default function UserInboxPage() {
 }
 
 function InboxInner() {
-  const { unread, threads, refresh, error } = useUnreadNotifications();
+  const { unread, threads, refresh, error, ready } = useUnreadNotifications();
 
   return (
     <UserShell title="Inbox">
       <div className="mb-3 flex items-center justify-between gap-2">
         <p className="text-[12px] text-ink-soft">
-          {unread > 0
-            ? `${unread} chat${unread === 1 ? "" : "s"} need a look`
-            : "No new replies"}
+          {!ready
+            ? "Loading inbox…"
+            : unread > 0
+              ? `${unread} chat${unread === 1 ? "" : "s"} need a look`
+              : "No new replies"}
         </p>
         <button
           type="button"
@@ -41,7 +43,9 @@ function InboxInner() {
         </p>
       ) : null}
 
-      {error ? null : unread === 0 ? (
+      {!ready ? (
+        <p className="text-[13px] text-ink-soft">Loading…</p>
+      ) : error ? null : unread === 0 ? (
         <div className="rounded-[14px] border border-dashed border-line bg-bg-elevated px-4 py-10 text-center">
           <MessageSquare className="mx-auto text-ink-faint" size={18} />
           <p className="mt-2 text-[13px] font-semibold text-ink">Inbox clear</p>

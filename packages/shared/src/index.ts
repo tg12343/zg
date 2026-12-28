@@ -43,6 +43,14 @@ export {
   type PaymentModeId,
 } from "./payment-modes";
 export {
+  BANK_PAYOUT_KINDS,
+  asPaymentModeId,
+  isBankPayoutKind,
+  methodMatchesAd,
+  normalizePayoutKind,
+  payoutKindForAd,
+} from "./payout-match";
+export {
   connectOrderLiveSse,
   startSoftOrderLive,
   type LiveMessage,

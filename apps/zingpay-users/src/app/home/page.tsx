@@ -185,7 +185,7 @@ function HomeInner() {
         <ContestPopup contest={contest} onClose={dismissPopup} />
       ) : null}
       <div className="space-y-3.5">
-        <ContestBanner contest={contest} />
+        {contest?.active === false ? null : <ContestBanner contest={contest} />}
         {/* Brand poster */}
         <section className="relative overflow-hidden rounded-[18px] bg-navy px-4 py-5 text-white">
           <div

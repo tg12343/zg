@@ -1,5 +1,10 @@
-import type { PaymentMethod, PaymentMethodKind } from "@/lib/types";
+import type { BankDetails, PaymentMethod, PaymentMethodKind } from "@/lib/types";
 import type { PaymentModeId } from "@/lib/payment-modes";
+import {
+  isBankPayoutKind as sharedIsBankPayoutKind,
+  methodMatchesAd,
+  normalizePayoutKind,
+} from "@zingpay/shared/payout-match";
 
 export const PAYMENT_OPTIONS: {
   kind: PaymentMethodKind;
@@ -36,13 +41,38 @@ export const PAYMENT_OPTIONS: {
   { kind: "phonepe", label: "PhonePe", hint: "PhonePe UPI ID" },
 ];
 
-export function isBankPayoutKind(kind: PaymentMethodKind) {
-  return (
-    kind === "imps" ||
-    kind === "neft" ||
-    kind === "rtgs" ||
-    kind === "cash_bank"
+export function isBankPayoutKind(kind: PaymentMethodKind | string) {
+  return sharedIsBankPayoutKind(kind);
+}
+
+export function withBankFallback(
+  methods: PaymentMethod[] | undefined,
+  bank?: BankDetails | null,
+) {
+  const list = [...(methods || [])].map((method) => ({
+    ...method,
+    kind: (normalizePayoutKind(method.kind) || method.kind) as PaymentMethodKind,
+  }));
+  const hasBank = list.some(
+    (method) => isBankPayoutKind(method.kind) && isMethodComplete(method),
   );
+  if (
+    !hasBank &&
+    bank?.accountNumber?.trim() &&
+    bank.ifsc?.trim() &&
+    bank.holderName?.trim()
+  ) {
+    list.push({
+      id: "bank-fallback",
+      kind: "imps",
+      holderName: bank.holderName,
+      accountNumber: bank.accountNumber,
+      ifsc: bank.ifsc,
+      bankName: bank.bankName,
+      createdAt: "",
+    });
+  }
+  return list;
 }
 
 export function paymentLabel(kind: PaymentMethodKind) {
@@ -50,13 +80,14 @@ export function paymentLabel(kind: PaymentMethodKind) {
 }
 
 export function isMethodComplete(method: PaymentMethod) {
-  if (method.kind === "upi" || method.kind === "gpay" || method.kind === "phonepe") {
+  const kind = normalizePayoutKind(method.kind);
+  if (kind === "upi" || kind === "gpay" || kind === "phonepe") {
     return Boolean(method.upiId?.trim());
   }
-  if (method.kind === "erupee") {
+  if (kind === "erupee") {
     return Boolean(method.qrDataUrl || method.upiId?.trim());
   }
-  if (isBankPayoutKind(method.kind)) {
+  if (isBankPayoutKind(kind)) {
     return Boolean(
       method.accountNumber?.trim() &&
         method.ifsc?.trim() &&
@@ -83,14 +114,13 @@ export function primaryPayoutMethod(methods: PaymentMethod[] | undefined) {
   );
 }
 
-/** Profile methods that overlap with an ad’s accepted modes (Binance-style). */
+/** Profile methods that overlap with an ad’s accepted modes. */
 export function matchingPayoutMethods(
   methods: PaymentMethod[] | undefined,
   adModes: PaymentModeId[],
 ) {
-  const set = new Set(adModes);
   return (methods || []).filter(
-    (m) => set.has(m.kind as PaymentModeId) && isMethodComplete(m),
+    (m) => methodMatchesAd(m.kind, adModes) && isMethodComplete(m),
   );
 }
 

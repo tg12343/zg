@@ -99,7 +99,7 @@ export default function AgentOrdersPage() {
             type="button"
             onClick={() => setFilter(t.id)}
             className={cn(
-              "ios-press min-h-9 shrink-0 rounded-full px-3 text-[12px] font-semibold",
+              "ios-press min-h-11 shrink-0 rounded-full px-3 text-[12px] font-semibold",
               filter === t.id ? "bg-white text-ink shadow-sm" : "text-ink-soft",
             )}
           >

@@ -14,6 +14,7 @@
     "./cn": "./src/cn.ts",
     "./format": "./src/format.ts",
     "./payment-modes": "./src/payment-modes.ts",
+    "./payout-match": "./src/payout-match.ts",
     "./order-live": "./src/order-live.ts",
     "./types": "./src/types.ts",
     "./ui": "./src/ui/index.ts"

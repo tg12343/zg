@@ -36,7 +36,7 @@ export function Field({
 
 /** Soft focus like Details textarea — border only, matching rounded cell. */
 const inputShell =
-  "flex min-h-10 items-center gap-2 rounded-xl border border-line bg-bg px-3 transition focus-within:border-accent/50";
+  "flex min-h-11 items-center gap-2 rounded-xl border border-line bg-bg px-3 transition focus-within:border-accent/50";
 
 export function Input({
   className,

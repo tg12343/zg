@@ -202,13 +202,13 @@ export default function AgentDashboardPage() {
           <div className="relative mt-4 flex flex-wrap gap-2">
             <Link
               href={portalHref("agent", "/orders")}
-              className="ios-press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[12px] font-semibold text-navy"
+              className="ios-press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-accent px-3.5 text-[12px] font-semibold text-navy"
             >
               Orders <ArrowRight size={13} />
             </Link>
             <Link
               href={portalHref("agent", "/ad")}
-              className="ios-press inline-flex min-h-9 items-center rounded-full border border-white/20 px-3.5 text-[12px] font-semibold text-white/90"
+              className="ios-press inline-flex min-h-11 items-center rounded-full border border-white/20 px-3.5 text-[12px] font-semibold text-white/90"
             >
               My ads
             </Link>
@@ -239,7 +239,11 @@ export default function AgentDashboardPage() {
               {c?.open ?? "—"}
             </p>
             <p className="mt-1 text-[10px] text-ink-faint">
-              {(c?.paid ?? 0) > 0 ? `${c!.paid} awaiting confirm` : "All clear"}
+              {(c?.paid ?? 0) > 0
+                ? `${c!.paid} awaiting confirm`
+                : (c?.open ?? 0) > 0
+                  ? `${c!.open} open now`
+                  : "All clear"}
             </p>
           </Link>
           <div className="rounded-[14px] border border-line bg-bg-elevated px-3.5 py-3">

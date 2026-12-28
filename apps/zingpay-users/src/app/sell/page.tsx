@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { apiGet, apiPost } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
-import { formatInr, formatUsdt } from "@/lib/format";
+import { formatInr, formatUsdt, formatUsdtAmount } from "@/lib/format";
 import {
   PAYMENT_MODES,
   parsePaymentModes,
@@ -17,7 +17,9 @@ import {
   matchingPayoutMethods,
   methodSummary,
   paymentLabel,
+  withBankFallback,
 } from "@/lib/payments";
+import type { BankDetails, PaymentMethod } from "@/lib/types";
 import { portalHref } from "@/lib/portals";
 import { useAppStore } from "@/lib/store";
 import {
@@ -120,6 +122,10 @@ function SellInner() {
   const [ads, setAds] = useState<Ad[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [walletLive, setWalletLive] = useState<number | null>(null);
+  const [payoutMethods, setPayoutMethods] = useState<PaymentMethod[] | null>(
+    null,
+  );
+  const [bankLive, setBankLive] = useState<BankDetails | null>(null);
   const [amount, setAmount] = useState("");
   const [amountMode, setAmountMode] = useState<"usdt" | "inr">("usdt");
   const [filterAmount, setFilterAmount] = useState("");
@@ -146,7 +152,8 @@ function SellInner() {
         name: string;
         phone: string;
         inviteCode: string;
-        paymentMethods?: NonNullable<typeof user>["paymentMethods"];
+        paymentMethods?: PaymentMethod[];
+        bank?: BankDetails | null;
       }>("/api/auth/me"),
     ]);
     if (ordersRes.ok) setOrders(ordersRes.data.orders);
@@ -156,6 +163,10 @@ function SellInner() {
     if (meRes.ok) {
       const bal = Number(meRes.data.balanceUsdt) || 0;
       setWalletLive(bal);
+      const nextMethods = meRes.data.paymentMethods || [];
+      const nextBank = meRes.data.bank || null;
+      setPayoutMethods(nextMethods);
+      setBankLive(nextBank);
       const prev =
         useAppStore
           .getState()
@@ -168,8 +179,8 @@ function SellInner() {
           name: meRes.data.name || prev.name,
           phone: meRes.data.phone || prev.phone,
           inviteCode: meRes.data.inviteCode || prev.inviteCode,
-          paymentMethods:
-            meRes.data.paymentMethods || prev.paymentMethods || [],
+          paymentMethods: nextMethods,
+          bank: nextBank || prev.bank,
         });
       }
     }
@@ -189,8 +200,15 @@ function SellInner() {
 
   const adModes = useMemo(() => (ad ? adModeIds(ad) : []), [ad]);
   const matchedMethods = useMemo(
-    () => matchingPayoutMethods(user?.paymentMethods, adModes),
-    [user?.paymentMethods, adModes],
+    () =>
+      matchingPayoutMethods(
+        withBankFallback(
+          payoutMethods ?? user?.paymentMethods,
+          bankLive ?? user?.bank,
+        ),
+        adModes,
+      ),
+    [payoutMethods, user?.paymentMethods, bankLive, user?.bank, adModes],
   );
 
   useEffect(() => {
@@ -256,7 +274,7 @@ function SellInner() {
   const amountError =
     ad && usdtAmount > 0
       ? usdtAmount < ad.minUsdt || usdtAmount > Math.min(ad.maxUsdt, adAvailable)
-        ? `Amount must be between ${ad.minUsdt} and ${Math.min(ad.maxUsdt, adAvailable)} USDT`
+        ? `Amount must be between ${formatUsdtAmount(ad.minUsdt)} and ${formatUsdtAmount(Math.min(ad.maxUsdt, adAvailable))} USDT`
         : usdtAmount > walletUsdt
           ? `Wallet balance is ${formatUsdt(walletUsdt)}`
           : ""
@@ -311,7 +329,7 @@ function SellInner() {
         <div className="space-y-3">
           <Link
             href={portalHref("app", "/sell")}
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-accent"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold text-accent"
           >
             <ArrowLeft size={14} /> Market
           </Link>
@@ -323,7 +341,7 @@ function SellInner() {
         <form onSubmit={onCreate} className="space-y-3 pb-24">
           <Link
             href={portalHref("app", "/sell")}
-            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-accent"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[12px] font-semibold text-accent"
           >
             <ArrowLeft size={14} /> Market
           </Link>
@@ -347,7 +365,7 @@ function SellInner() {
                       setAmount("");
                     }}
                     className={cn(
-                      "rounded-md px-2.5 py-1 text-[11px] font-semibold",
+                      "min-h-11 rounded-md px-3 text-[12px] font-semibold",
                       amountMode === t.id
                         ? "bg-bg-elevated text-ink shadow-sm"
                         : "text-ink-faint",
@@ -375,7 +393,7 @@ function SellInner() {
                 onClick={() =>
                   setQuickUsdt(tradeMax > 0 ? tradeMax : ad.minUsdt)
                 }
-                className="ios-press mb-0.5 rounded-lg bg-accent-soft px-2.5 py-1 text-[11px] font-semibold text-accent"
+                className="ios-press mb-0.5 inline-flex min-h-11 items-center rounded-lg bg-accent-soft px-3 text-[12px] font-semibold text-accent"
               >
                 Max
               </button>
@@ -385,7 +403,8 @@ function SellInner() {
               <p>
                 Limits:{" "}
                 <span className="tabular-nums text-ink-soft">
-                  {ad.minUsdt} – {Math.min(ad.maxUsdt, adAvailable)} USDT
+                  {formatUsdtAmount(ad.minUsdt)} –{" "}
+                  {formatUsdtAmount(Math.min(ad.maxUsdt, adAvailable))} USDT
                 </span>
               </p>
               <p>
@@ -529,7 +548,7 @@ function SellInner() {
               <p>
                 <span className="text-ink-faint">Limit </span>
                 <span className="font-semibold tabular-nums text-ink">
-                  {ad.minUsdt}–{ad.maxUsdt} USDT
+                  {formatUsdtAmount(ad.minUsdt)}–{formatUsdtAmount(ad.maxUsdt)} USDT
                 </span>
               </p>
               <p>
@@ -607,7 +626,7 @@ function SellInner() {
               aria-label="Refresh"
               disabled={refreshing}
               onClick={() => void load(true)}
-              className="ios-press inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line text-ink-soft"
+              className="ios-press inline-flex h-11 w-11 items-center justify-center rounded-lg border border-line text-ink-soft"
             >
               <RefreshCw
                 size={14}
@@ -690,14 +709,9 @@ function SellInner() {
                                   className="shrink-0 text-accent"
                                 />
                               </div>
-                              <p className="mt-0.5 text-[10px] tabular-nums text-ink-faint">
+                              <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] tabular-nums text-ink-faint">
                                 {ordersCount} orders · {rate.toFixed(0)}%
-                                <span className="mx-1 text-line">|</span>
-                                <ThumbsUp
-                                  size={9}
-                                  className="mr-0.5 inline -translate-y-px"
-                                />
-                                {rate >= 95 ? rate.toFixed(1) : rate.toFixed(0)}%
+                                <ThumbsUp size={9} className="text-accent" />
                               </p>
                             </div>
                             <p className="shrink-0 font-display text-[16px] font-semibold tabular-nums leading-none text-ink">
@@ -709,7 +723,8 @@ function SellInner() {
                             <div className="min-w-0 space-y-1">
                               <p className="text-[11px] tabular-nums text-ink-soft">
                                 <span className="text-ink-faint">Limit </span>
-                                {row.minUsdt}–{row.maxUsdt} USDT
+                                {formatUsdtAmount(row.minUsdt)}–
+                                {formatUsdtAmount(row.maxUsdt)} USDT
                               </p>
                               <p className="text-[11px] tabular-nums text-ink-soft">
                                 <span className="text-ink-faint">
@@ -744,7 +759,7 @@ function SellInner() {
                             </div>
                             <Link
                               href={portalHref("app", `/sell?ad=${row.id}`)}
-                              className="ios-press inline-flex min-h-8 shrink-0 items-center rounded-lg bg-accent px-3.5 text-[12px] font-semibold text-navy"
+                              className="ios-press inline-flex min-h-11 shrink-0 items-center rounded-lg bg-accent px-3.5 text-[12px] font-semibold text-navy"
                             >
                               Sell
                             </Link>
@@ -822,7 +837,7 @@ function FilterChip({
       type="button"
       onClick={onClick}
       className={cn(
-        "ios-press inline-flex shrink-0 items-center rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition",
+        "ios-press inline-flex min-h-11 shrink-0 items-center rounded-lg border px-3 text-[12px] font-semibold transition",
         active
           ? "border-navy bg-navy text-white"
           : "border-line bg-bg-elevated text-ink-soft",

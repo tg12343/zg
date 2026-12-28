@@ -94,7 +94,9 @@ export default function UsersPage() {
         </div>
       ) : error ? null : rows.length === 0 ? (
         <div className="rounded-[18px] border border-line bg-bg-elevated px-5 py-14 text-center text-[13px] text-ink-soft">
-          {q ? "No matching members." : "No members on your book yet."}
+          {q
+            ? "No matching members."
+            : "Assigned members appear here after the desk maps them to your book."}
         </div>
       ) : (
         <>

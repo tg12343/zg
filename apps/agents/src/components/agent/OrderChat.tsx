@@ -210,7 +210,7 @@ export function OrderChat({
             <Button
               type="button"
               variant="secondary"
-              className="min-h-9 px-3 text-[12px]"
+              className="min-h-11 px-3 text-[12px]"
               disabled={busy}
               onClick={() => void setStatus("paid")}
             >
@@ -224,7 +224,7 @@ export function OrderChat({
               <Button
                 type="button"
                 variant="soft"
-                className="min-h-9 px-3 text-[12px]"
+                className="min-h-11 px-3 text-[12px]"
                 disabled={busy}
                 onClick={() => void setStatus("disputed")}
               >
@@ -233,7 +233,7 @@ export function OrderChat({
               <Button
                 type="button"
                 variant="danger"
-                className="min-h-9 px-3 text-[12px]"
+                className="min-h-11 px-3 text-[12px]"
                 disabled={busy}
                 onClick={() => void setStatus("cancelled")}
               >

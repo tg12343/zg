@@ -21,8 +21,8 @@ export default function InrDepositPage() {
             INR deposits are not available
           </p>
           <p className="text-[13px] leading-relaxed text-ink-soft">
-            Use a USDT deposit instead. Amounts are saved on your account in
-            Supabase after the desk approves.
+            Use a USDT deposit instead. The desk credits USDT to your account
+            after approval.
           </p>
           <Link href={portalHref("app", "/deposit")}>
             <Button type="button" className="h-12 w-full text-[14px]">

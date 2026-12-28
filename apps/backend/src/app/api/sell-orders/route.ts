@@ -4,6 +4,11 @@ import { AD_COLS, type AdRow } from "@/lib/ads";
 import { writeAudit } from "@/lib/audit";
 import { getSessionFromRequest } from "@/lib/auth/session";
 import { parsePaymentModes } from "@/lib/payment-modes";
+import {
+  isBankPayoutKind,
+  normalizePayoutKind,
+  payoutKindForAd,
+} from "@zingpay/shared/payout-match";
 import { getPlatformSettings } from "@/lib/platform-settings";
 import {
   SELL_ORDER_COLS,
@@ -177,32 +182,62 @@ export async function POST(req: Request) {
   const adModes = new Set(parsePaymentModes(adRow.payment_methods));
 
   const isComplete = (m: MethodSnap) => {
-    const kind = String(m.kind || "");
+    const kind = normalizePayoutKind(m.kind);
     if (kind === "upi" || kind === "gpay" || kind === "phonepe") {
       return Boolean(String(m.upiId || "").trim());
     }
     if (kind === "erupee") {
       return Boolean(m.qrDataUrl || String(m.upiId || "").trim());
     }
-    if (kind === "imps" || kind === "neft" || kind === "rtgs" || kind === "cash_bank") {
+    if (isBankPayoutKind(kind)) {
       return Boolean(m.accountNumber && m.ifsc && m.holderName);
     }
     return false;
   };
 
+  const bankFallback = (() => {
+    const bank = user.bank as
+      | {
+          holderName?: string;
+          accountNumber?: string;
+          ifsc?: string;
+          bankName?: string;
+          upiId?: string;
+        }
+      | null
+      | undefined;
+    if (!bank?.accountNumber || !bank.ifsc || !bank.holderName) return null;
+    if (methods.some((m) => isBankPayoutKind(m.kind) && isComplete(m))) {
+      return null;
+    }
+    return {
+      id: "bank-fallback",
+      kind: "imps",
+      holderName: bank.holderName,
+      accountNumber: bank.accountNumber,
+      ifsc: bank.ifsc,
+      bankName: bank.bankName,
+      upiId: bank.upiId,
+    } satisfies MethodSnap;
+  })();
+  const payoutMethods = bankFallback ? [...methods, bankFallback] : methods;
+
   let chosen: MethodSnap | undefined;
   if (paymentMethodId) {
-    chosen = methods.find((m) => m.id === paymentMethodId);
+    chosen = payoutMethods.find((m) => m.id === paymentMethodId);
     if (!chosen) {
       return jsonErr("Selected payment method not found.");
     }
   } else {
-    chosen = methods.find(
-      (m) => m.kind && adModes.has(m.kind as never) && isComplete(m),
+    chosen = payoutMethods.find(
+      (m) => m.kind && payoutKindForAd(m.kind, adModes) && isComplete(m),
     );
   }
 
-  if (!chosen || !chosen.kind || !adModes.has(chosen.kind as never)) {
+  const payoutKind = chosen?.kind
+    ? payoutKindForAd(chosen.kind, adModes)
+    : "";
+  if (!chosen || !payoutKind) {
     return jsonErr(
       "Add a payment method that matches this offer, then choose it when selling.",
     );
@@ -211,7 +246,7 @@ export async function POST(req: Request) {
     return jsonErr("Complete your selected payment method in Profile.");
   }
 
-  const kind = String(chosen.kind || "").toLowerCase();
+  const kind = payoutKind;
   const bank = {
     holderName: chosen.holderName || user.name || "",
     accountNumber: chosen.accountNumber || "",

@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/Button";
 import { apiGet } from "@/lib/api/client";
 import {
+  CONTEST_FALLBACK,
   contestPopupKey,
   contestTimeLeft,
   formatContestRange,
@@ -16,11 +17,11 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 export function ContestBanner({ contest }: { contest: ContestPayload | null }) {
-  const prize = contest?.prizeUsdt ?? 1000;
-  const range = contest
+  const copy = contest || CONTEST_FALLBACK;
+  const range = contest?.weekStart
     ? formatContestRange(contest.weekStart, contest.weekEnd)
     : "This week";
-  const left = contest ? contestTimeLeft(contest.weekEnd) : "Live now";
+  const left = contest?.weekEnd ? contestTimeLeft(contest.weekEnd) : "Live now";
 
   return (
     <Link
@@ -33,13 +34,13 @@ export function ContestBanner({ contest }: { contest: ContestPayload | null }) {
         </span>
         <div className="min-w-0 flex-1 pr-1">
           <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-accent">
-            Weekly contest · {range}
+            {copy.title} · {range}
           </p>
           <p className="mt-0.5 font-display text-[15px] font-semibold leading-snug tracking-tight text-ink">
-            Highest USDT trade wins {formatUsdt(prize)} bonus
+            {copy.headline}
           </p>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
-            Desk promo for this week. {left}.
+            {copy.body} {left}.
           </p>
         </div>
         <ArrowRight size={16} className="mt-2 shrink-0 text-accent" />
@@ -92,12 +93,11 @@ export function ContestPopup({
             id="contest-popup-title"
             className="mt-2 pr-8 font-display text-[1.35rem] font-semibold leading-tight tracking-tight sm:text-[1.45rem]"
           >
-            Highest USDT trade. {formatUsdt(contest.prizeUsdt)} bonus.
+            {contest.popupTitle}
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-white/65">
             {formatContestRange(contest.weekStart, contest.weekEnd)} ·{" "}
-            {contestTimeLeft(contest.weekEnd)}. Complete P2P sells this week.
-            The desk names the winner after close.
+            {contestTimeLeft(contest.weekEnd)}. {contest.popupBody}
           </p>
         </div>
         <div className="space-y-3 px-5 py-4">
@@ -134,8 +134,9 @@ export function useWeeklyContest() {
     let cancelled = false;
     (async () => {
       const res = await apiGet<ContestPayload>("/api/user/contest");
-      if (cancelled || !res.ok || !res.data.active) return;
+      if (cancelled || !res.ok) return;
       setContest(res.data);
+      if (!res.data.active) return;
       try {
         const key = contestPopupKey(res.data.weekId);
         if (!window.localStorage.getItem(key)) setPopupOpen(true);

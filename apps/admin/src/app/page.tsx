@@ -143,12 +143,16 @@ export default function SuperAdminOverviewPage() {
           </section>
 
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatPill label="Members" value={String(c?.members ?? 0)} />
-            <StatPill
-              label="Active members"
-              value={String(c?.membersActive ?? 0)}
-              tone="accent"
-            />
+            <Link href="/members" className="block">
+              <StatPill label="Members" value={String(c?.members ?? 0)} />
+            </Link>
+            <Link href="/members" className="block">
+              <StatPill
+                label="Active members"
+                value={String(c?.membersActive ?? 0)}
+                tone="accent"
+              />
+            </Link>
             <StatPill label="Agents" value={String(c?.agents ?? 0)} />
             <StatPill
               label="Locked agents"

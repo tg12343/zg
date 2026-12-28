@@ -114,7 +114,7 @@ function EditProfileInner() {
             {busy ? "Saving…" : user.avatarUrl ? "Change photo" : "Add photo"}
           </Button>
           <p className="max-w-[16rem] text-center text-[12px] text-ink-faint">
-            Saved to Supabase on your profile (compressed under ~160 KB).
+            Saved on your profile (compressed under ~160 KB).
           </p>
         </div>
 

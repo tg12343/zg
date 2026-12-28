@@ -9,6 +9,9 @@ import { useEffect } from "react";
 const WARM = [
   "/",
   "/auth",
+  "/home",
+  "/contest",
+  "/sell",
   "/~offline",
   "/manifest.webmanifest",
 ] as const;
@@ -17,6 +20,8 @@ export function CacheWarm() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!("caches" in window)) return;
+    if (sessionStorage.getItem("zp-cache-warmed") === "1") return;
+    sessionStorage.setItem("zp-cache-warmed", "1");
 
     const run = async () => {
       try {

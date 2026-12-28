@@ -21,7 +21,7 @@ const FEATURES = [
   {
     icon: Wallet,
     title: "Sell to INR",
-    body: "Sell approved USDT to your bank at the live platform rate.",
+    body: "Sell USDT on the P2P desk and receive INR on your saved payout method.",
   },
   {
     icon: Users,
@@ -199,8 +199,8 @@ export default function LandingPage() {
             Deposit. Sell. Invite.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-[15px] text-ink-soft">
-            The same core desk as before — USDT in, INR out, team commission —
-            with a clearer enterprise look.
+            Deposit USDT, sell for INR, and earn team commission on one
+            settlement desk.
           </p>
           <div className="mt-10 grid gap-4 sm:grid-cols-3">
             {FEATURES.map((f) => {
