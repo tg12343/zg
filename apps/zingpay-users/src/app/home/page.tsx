@@ -24,7 +24,9 @@ import { useEffect, useState } from "react";
 type HistoryRow = {
   id: string;
   kind: "Deposit" | "Sell";
+  title: string;
   amount: string;
+  received?: string;
   status: string;
   when: string;
   href?: string;
@@ -89,7 +91,9 @@ function HomeInner() {
           orders: {
             id: string;
             amountUsdt: number;
+            amountInr: number;
             status: string;
+            agentName?: string;
             createdAt: string;
           }[];
         }>("/api/sell-orders"),
@@ -120,8 +124,9 @@ function HomeInner() {
           rows.push({
             id: d.id,
             kind: "Deposit",
+            title: "Deposit",
             amount: formatUsdt(d.amountUsdt),
-            status: d.status,
+            status: d.status === "approved" ? "credited" : d.status,
             when: d.createdAt,
             href: portalHref("app", `/deposit/${d.id}`),
           });
@@ -132,8 +137,12 @@ function HomeInner() {
           rows.push({
             id: o.id,
             kind: "Sell",
+            title: o.agentName || "Sell",
             amount: formatUsdt(o.amountUsdt),
-            status: o.status,
+            received: Number.isFinite(o.amountInr)
+              ? formatInr(o.amountInr)
+              : undefined,
+            status: o.status === "completed" ? "filled" : o.status,
             when: o.createdAt,
             href: portalHref("app", `/sell/${o.id}`),
           });
@@ -398,15 +407,15 @@ function HomeInner() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-[13px] font-semibold text-ink">
-                          {row.kind}
+                          {row.title}
                         </p>
                         <p className="text-[11px] text-ink-faint">
-                          {formatWhen(row.when)}
+                          {row.amount} · {formatWhen(row.when)}
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="text-[13px] font-semibold tabular-nums text-ink">
-                          {row.amount}
+                          {row.received || row.amount}
                         </p>
                         <p className="text-[10px] font-medium capitalize text-ink-faint">
                           {row.status}

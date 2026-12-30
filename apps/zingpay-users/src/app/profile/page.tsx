@@ -141,7 +141,7 @@ function ProfileInner() {
     {
       href: portalHref("app", "/profile/order-history"),
       label: "Order history",
-      hint: "Deposits and sells",
+      hint: "USDT sold and INR received",
       icon: History,
     },
     {

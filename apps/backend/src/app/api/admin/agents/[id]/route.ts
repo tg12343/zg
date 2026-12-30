@@ -1,5 +1,10 @@
 import { jsonErr, jsonOk } from "@/lib/api/http";
 import { AD_COLS, mapAd, type AdRow } from "@/lib/ads";
+import {
+  DISPLAY_ORDER_ACTION,
+  displayOrderMeta,
+  readDisplayOrderOverrides,
+} from "@/lib/display-orders";
 import { hashPassword } from "@/lib/auth/password";
 import { isSession, requireAdmin } from "@/lib/auth/require-admin";
 import {
@@ -24,11 +29,33 @@ export async function GET(
   if (!id) return jsonErr("Missing agent id.");
 
   const db = getAdminDb();
-  const { data: agent, error } = await db
-    .from("agents")
-    .select("id, username, name, status, created_at")
-    .eq("id", id)
-    .maybeSingle();
+  let agent: {
+    id: string;
+    username: string;
+    name: string;
+    status: string;
+    created_at: string;
+    display_order_count?: number | null;
+  } | null = null;
+  let error: { message: string } | null = null;
+  {
+    const primary = await db
+      .from("agents")
+      .select("id, username, name, status, created_at, display_order_count")
+      .eq("id", id)
+      .maybeSingle();
+    agent = primary.data;
+    error = primary.error;
+    if (error && /display_order_count/i.test(error.message)) {
+      const fallback = await db
+        .from("agents")
+        .select("id, username, name, status, created_at")
+        .eq("id", id)
+        .maybeSingle();
+      agent = fallback.data;
+      error = fallback.error;
+    }
+  }
 
   if (error || !agent) return jsonErr("Agent not found.", 404);
 
@@ -92,6 +119,17 @@ export async function GET(
   });
 
   const volumeRows = volumeRes.data || [];
+  const overrides = await readDisplayOrderOverrides(db, [id]);
+  const columnCount =
+    "display_order_count" in agent && agent.display_order_count != null
+      ? Number(agent.display_order_count)
+      : null;
+  const displayOrderCount =
+    columnCount != null
+      ? columnCount
+      : overrides.has(id)
+        ? (overrides.get(id) ?? null)
+        : null;
   const completed = volumeRows.filter((r) => r.status === "completed");
   const open = volumeRows.filter(
     (r) => r.status === "open" || r.status === "paid",
@@ -119,6 +157,8 @@ export async function GET(
       openOrders: open.length,
       disputedOrders: disputed.length,
       completedOrders: completed.length,
+      orderCount: volumeRows.length,
+      displayOrderCount,
       completedUsdt: completed.reduce(
         (s, r) => s + Number(r.amount_usdt || 0),
         0,
@@ -166,6 +206,7 @@ function describeAgentAction(action: string, actorRole: string) {
     "sell:open": { title: "Sell opened", by: "Member" },
     "sell:paid": { title: "Marked INR paid", by: "Agent" },
     "sell:completed": { title: "Sell completed", by: "Member" },
+    "agent:display-orders": { title: "Trade count updated", by: "Admin" },
     "sell:cancelled": { title: "Sell cancelled", by: actorRole === "agent" ? "Agent" : "Member" },
     "sell:disputed": { title: "Sell disputed", by: actorRole === "agent" ? "Agent" : "Member" },
     "ad:create": { title: "Ad created", by: "Agent" },
@@ -260,6 +301,7 @@ export async function PATCH(
     status?: string;
     password?: string;
     name?: string;
+    displayOrderCount?: number | null;
   } | null;
 
   const patch: Record<string, unknown> = {
@@ -292,19 +334,75 @@ export async function PATCH(
     actions.push("agent:password");
   }
 
+  if (body?.displayOrderCount !== undefined) {
+    if (body.displayOrderCount === null) {
+      patch.display_order_count = null;
+    } else {
+      const count = Number(body.displayOrderCount);
+      if (!Number.isInteger(count) || count < 0 || count > 999999) {
+        return jsonErr("Trade count must be a whole number from 0 to 999999.");
+      }
+      patch.display_order_count = count;
+    }
+    actions.push("agent:display-orders");
+  }
+
   if (actions.length === 0) return jsonErr("Nothing to update.");
 
   const db = getAdminDb();
-  const { data, error } = await db
-    .from("agents")
-    .update(patch)
-    .eq("id", id)
-    .select("id, username, name, status, created_at")
-    .maybeSingle();
+  const displayOnly =
+    actions.length === 1 && actions[0] === DISPLAY_ORDER_ACTION;
+  let data: {
+    id: string;
+    username: string;
+    name: string;
+    status: string;
+    created_at: string;
+  } | null = null;
 
-  if (error || !data) {
-    console.error("[admin/agents PATCH]", error?.message);
-    return jsonErr("Could not update agent.", 500);
+  if (displayOnly) {
+    const current = await db
+      .from("agents")
+      .select("id, username, name, status, created_at")
+      .eq("id", id)
+      .maybeSingle();
+    data = current.data;
+    if (current.error || !data) return jsonErr("Agent not found.", 404);
+    if ("display_order_count" in patch) {
+      const columnUpdate = await db
+        .from("agents")
+        .update({
+          display_order_count: patch.display_order_count,
+          updated_at: patch.updated_at,
+        })
+        .eq("id", id);
+      if (
+        columnUpdate.error &&
+        !/display_order_count/i.test(columnUpdate.error.message)
+      ) {
+        console.error("[admin/agents PATCH]", columnUpdate.error.message);
+        return jsonErr("Could not update agent.", 500);
+      }
+    }
+  } else {
+    const updated = await db
+      .from("agents")
+      .update(patch)
+      .eq("id", id)
+      .select("id, username, name, status, created_at")
+      .maybeSingle();
+    data = updated.data;
+    if (updated.error || !data) {
+      console.error("[admin/agents PATCH]", updated.error?.message);
+      if (updated.error && /display_order_count/i.test(updated.error.message)) {
+        return jsonErr(
+          "Trade count column missing. Run supabase/AGENT_DISPLAY_ORDERS.sql.",
+          503,
+          "MIGRATION_REQUIRED",
+        );
+      }
+      return jsonErr("Could not update agent.", 500);
+    }
   }
 
   for (const action of actions) {
@@ -312,7 +410,15 @@ export async function PATCH(
       actor_id: session.sub,
       actor_role: "superadmin",
       action,
-      meta: data.username,
+      meta:
+        action === DISPLAY_ORDER_ACTION
+          ? displayOrderMeta(
+              id,
+              body?.displayOrderCount === undefined
+                ? null
+                : body.displayOrderCount,
+            )
+          : data.username,
     });
   }
 

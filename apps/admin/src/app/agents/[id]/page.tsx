@@ -43,6 +43,8 @@ type AgentDetail = {
     openOrders: number;
     disputedOrders: number;
     completedOrders: number;
+    orderCount: number;
+    displayOrderCount: number | null;
     completedUsdt: number;
     completedInr: number;
     bookUsdt: number;
@@ -106,6 +108,7 @@ export default function AgentDetailPage({
   const [busy, setBusy] = useState(false);
   const [editName, setEditName] = useState(false);
   const [name, setName] = useState("");
+  const [tradeCount, setTradeCount] = useState("");
   const [newPass, setNewPass] = useState<string | null>(null);
   const [tab, setTab] = useState<"orders" | "members" | "activity">("orders");
 
@@ -119,6 +122,11 @@ export default function AgentDetailPage({
       setError("");
       setData(res.data);
       setName(res.data.agent.name);
+      setTradeCount(
+        res.data.stats.displayOrderCount == null
+          ? ""
+          : String(res.data.stats.displayOrderCount),
+      );
     }
     setLoading(false);
   }, [id]);
@@ -162,6 +170,28 @@ export default function AgentDetailPage({
         next === "locked"
           ? "Agent held (locked). They cannot sign in."
           : "Agent unlocked.",
+      );
+    }
+  };
+
+  const saveTradeCount = async () => {
+    const raw = tradeCount.trim();
+    const displayOrderCount = raw === "" ? null : Number(raw);
+    if (
+      displayOrderCount !== null &&
+      (!Number.isInteger(displayOrderCount) ||
+        displayOrderCount < 0 ||
+        displayOrderCount > 999999)
+    ) {
+      setError("Enter a whole trade count, or leave it blank to use live orders.");
+      return;
+    }
+    const ok = await patch({ displayOrderCount });
+    if (ok) {
+      setNotice(
+        displayOrderCount == null
+          ? "Sell desk now shows the live order count."
+          : `Sell desk now shows ${displayOrderCount} trades.`,
       );
     }
   };
@@ -340,8 +370,39 @@ export default function AgentDetailPage({
                 value={formatInr(stats.completedInr)}
               />
               <Row label="Book INR" value={formatInr(stats.bookInr)} />
+              <Row label="Live orders" value={String(stats.orderCount ?? 0)} />
+              <Row
+                label="Trades shown"
+                value={
+                  stats.displayOrderCount == null
+                    ? "Live count"
+                    : String(stats.displayOrderCount)
+                }
+              />
             </dl>
           )}
+
+          <div className="space-y-2 border-t border-line pt-3">
+            <Field
+              label="Trades on sell desk"
+              hint="Shown on member ads. Leave blank to use the live order count."
+            >
+              <Input
+                inputMode="numeric"
+                value={tradeCount}
+                onChange={(e) => setTradeCount(e.target.value)}
+                placeholder={String(stats.orderCount ?? 0)}
+              />
+            </Field>
+            <Button
+              type="button"
+              size="sm"
+              disabled={busy}
+              onClick={() => void saveTradeCount()}
+            >
+              Save trade count
+            </Button>
+          </div>
 
           <div className="flex flex-wrap gap-1.5 border-t border-line pt-3">
             {!editName ? (

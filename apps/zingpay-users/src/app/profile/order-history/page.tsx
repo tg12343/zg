@@ -6,7 +6,7 @@ import { BackLink } from "@/components/user/BackLink";
 import { UserShell } from "@/components/user/UserShell";
 import { apiGet } from "@/lib/api/client";
 import { cn } from "@/lib/cn";
-import { formatUsdt, formatWhen } from "@/lib/format";
+import { formatInr, formatUsdtAmount, formatWhen } from "@/lib/format";
 import { portalHref } from "@/lib/portals";
 import type { Deposit } from "@/lib/types";
 import Link from "next/link";
@@ -32,15 +32,21 @@ const tone: Record<string, string> = {
   rejected: "bg-danger-soft text-danger",
 };
 
+function statusLabel(status: string) {
+  if (status === "completed") return "Filled";
+  if (status === "approved") return "Credited";
+  return status;
+}
+
 function Status({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em]",
+        "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em]",
         tone[status] ?? "bg-black/[0.05] text-ink-soft",
       )}
     >
-      {status}
+      {statusLabel(status)}
     </span>
   );
 }
@@ -87,33 +93,36 @@ function OrderHistoryInner() {
   const combined = useMemo(() => {
     const rows: {
       id: string;
-      kind: "Deposit" | "Sell";
+      title: string;
+      soldLabel: string;
       amountUsdt: number;
+      amountInr: number | null;
       status: string;
       when: string;
       href: string;
-      detail: string;
     }[] = [];
     for (const d of deposits) {
       rows.push({
         id: `d-${d.id}`,
-        kind: "Deposit",
+        title: "Deposit",
+        soldLabel: "Added",
         amountUsdt: d.amountUsdt,
+        amountInr: null,
         status: d.status,
         when: d.createdAt,
         href: portalHref("app", `/deposit/${d.id}`),
-        detail: `${d.network}${d.txHash ? ` · ${d.txHash.slice(0, 10)}…` : ""}`,
       });
     }
     for (const s of sells) {
       rows.push({
         id: `s-${s.id}`,
-        kind: "Sell",
+        title: s.agentName || "Sell",
+        soldLabel: "Sold",
         amountUsdt: s.amountUsdt,
+        amountInr: Number.isFinite(s.amountInr) ? s.amountInr : null,
         status: s.status,
         when: s.createdAt,
         href: portalHref("app", `/sell/${s.id}`),
-        detail: s.agentName || "Agent",
       });
     }
     rows.sort((a, b) => (a.when < b.when ? 1 : -1));
@@ -123,7 +132,7 @@ function OrderHistoryInner() {
   const page = usePagedList(combined, 20);
 
   return (
-    <UserShell title="Orders">
+    <UserShell title="History">
       <BackLink href={portalHref("app", "/profile")} label="Profile" />
       {error ? (
         <p className="mb-3 rounded-xl bg-danger-soft px-3 py-2 text-[12px] font-medium text-danger">
@@ -131,42 +140,71 @@ function OrderHistoryInner() {
         </p>
       ) : null}
       {loading ? (
-        <p className="text-[13px] text-ink-soft">Loading orders…</p>
+        <p className="text-[13px] text-ink-soft">Loading history…</p>
       ) : empty ? (
         <div className="rounded-[14px] border border-dashed border-line bg-bg-elevated px-4 py-10 text-center">
           <p className="text-[14px] font-semibold text-ink">No orders yet</p>
           <p className="mt-1 text-[12px] text-ink-faint">
-            Deposits and P2P sells show here.
+            Filled sells show USDT sold and INR received.
           </p>
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="rounded-[14px] border border-line bg-bg-elevated px-3.5">
+          <div className="overflow-hidden rounded-[14px] border border-line bg-bg-elevated">
+            <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.9fr)] gap-2 border-b border-line px-3.5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-faint">
+              <span>Order</span>
+              <span className="text-right">Sold</span>
+              <span className="text-right">Received</span>
+            </div>
             <ul>
               {page.visible.map((row, index) => (
                 <li
                   key={row.id}
-                  className={index > 0 ? "border-t border-line py-3" : "py-3"}
+                  className={index > 0 ? "border-t border-line" : undefined}
                 >
                   <Link
                     href={row.href}
-                    className="flex items-start justify-between gap-3"
+                    className="ios-press grid min-h-11 grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)_minmax(0,0.9fr)] items-center gap-2 px-3.5 py-3"
                   >
                     <div className="min-w-0">
-                      <p className="text-[13px] font-semibold text-ink">
-                        {row.kind}
+                      <p className="truncate text-[13px] font-semibold text-ink">
+                        {row.title}
                       </p>
-                      <p className="text-[11px] text-ink-faint">
-                        {row.detail} · {formatWhen(row.when)}
+                      <p className="mt-0.5 truncate text-[11px] text-ink-faint">
+                        {formatWhen(row.when)}
                       </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="text-[13px] font-semibold tabular-nums text-ink">
-                        {formatUsdt(row.amountUsdt)}
-                      </p>
-                      <div className="mt-1 flex justify-end">
+                      <div className="mt-1.5">
                         <Status status={row.status} />
                       </div>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-display text-[14px] font-semibold tabular-nums text-ink">
+                        {formatUsdtAmount(row.amountUsdt)}
+                      </p>
+                      <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-ink-faint">
+                        USDT
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      {row.amountInr != null ? (
+                        <p
+                          className={cn(
+                            "font-display text-[14px] font-semibold tabular-nums",
+                            row.status === "completed"
+                              ? "text-accent"
+                              : "text-ink",
+                          )}
+                        >
+                          {formatInr(row.amountInr)}
+                        </p>
+                      ) : (
+                        <p className="font-display text-[14px] font-semibold text-ink-faint">
+                          —
+                        </p>
+                      )}
+                      <p className="text-[10px] font-medium uppercase tracking-[0.08em] text-ink-faint">
+                        {row.amountInr != null ? "INR" : "—"}
+                      </p>
                     </div>
                   </Link>
                 </li>

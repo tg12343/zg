@@ -528,7 +528,8 @@ function SellInner() {
                   <ShieldCheck size={13} className="shrink-0 text-accent" />
                 </div>
                 <p className="mt-0.5 text-[11px] text-ink-faint">
-                  {ad.merchantOrders ?? 0} orders (
+                  {ad.merchantOrders ?? 0}{" "}
+                  {(ad.merchantOrders ?? 0) === 1 ? "order" : "orders"} (
                   {(ad.completionRate ?? 100).toFixed(0)}%)
                 </p>
               </div>
@@ -710,7 +711,9 @@ function SellInner() {
                                 />
                               </div>
                               <p className="mt-0.5 inline-flex items-center gap-1 text-[10px] tabular-nums text-ink-faint">
-                                {ordersCount} orders · {rate.toFixed(0)}%
+                                {ordersCount}{" "}
+                                {ordersCount === 1 ? "order" : "orders"} ·{" "}
+                                {rate.toFixed(0)}%
                                 <ThumbsUp size={9} className="text-accent" />
                               </p>
                             </div>
